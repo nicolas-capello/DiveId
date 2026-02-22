@@ -1,0 +1,1448 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>DiveID</title>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;0,9..40,600;1,9..40,300&display=swap" rel="stylesheet">
+<style>
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+:root {
+  --deep: #010c16;
+  --mid: #041f35;
+  --surface: #063352;
+  --panel: #0a2840;
+  --cyan: #00e5ff;
+  --cyan-dim: rgba(0,229,255,0.12);
+  --cyan-glow: rgba(0,229,255,0.35);
+  --coral: #ff6b35;
+  --gold: #f4c542;
+  --text: #cce4f0;
+  --muted: #4a7a8f;
+  --white: #ffffff;
+  --danger: #ff4757;
+  --success: #2ed573;
+}
+html, body { height: 100%; background: #000d1a; font-family: 'DM Sans', sans-serif; overflow: hidden; }
+
+/* OUTER LAYOUT */
+.outer {
+  display: flex;
+  height: 100vh;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+  background: radial-gradient(ellipse 100% 100% at 50% 120%, #041f35 0%, #000d1a 60%);
+}
+.bg-bubbles {
+  position: fixed; inset: 0; pointer-events: none; overflow: hidden;
+}
+.bubble {
+  position: absolute; border-radius: 50%;
+  background: radial-gradient(circle, rgba(0,229,255,0.3), transparent);
+  animation: rise linear infinite;
+}
+@keyframes rise {
+  0% { transform: translateY(100vh) scale(0); opacity: 0; }
+  10% { opacity: 1; }
+  90% { opacity: 0.4; }
+  100% { transform: translateY(-10vh) scale(1.5); opacity: 0; }
+}
+
+/* PHONE SHELL */
+.phone-shell {
+  width: 375px;
+  height: 812px;
+  background: var(--deep);
+  border-radius: 52px;
+  border: 1.5px solid rgba(0,229,255,0.18);
+  overflow: hidden;
+  position: relative;
+  box-shadow:
+    0 0 0 10px rgba(0,0,0,0.7),
+    0 0 80px rgba(0,229,255,0.06),
+    0 50px 100px rgba(0,0,0,0.8);
+  flex-shrink: 0;
+}
+/* Dynamic island */
+.dynamic-island {
+  position: absolute; top: 12px; left: 50%; transform: translateX(-50%);
+  width: 126px; height: 37px;
+  background: #000;
+  border-radius: 20px;
+  z-index: 100;
+  display: flex; align-items: center; justify-content: center;
+  gap: 8px;
+}
+.di-camera { width: 10px; height: 10px; border-radius: 50%; background: #1a1a1a; border: 1.5px solid #333; }
+.di-dot { width: 6px; height: 6px; border-radius: 50%; background: #222; }
+
+/* SCREENS */
+.screen { position: absolute; inset: 0; display: flex; flex-direction: column; transition: all 0.4s cubic-bezier(0.4,0,0.2,1); }
+.screen.hidden { opacity: 0; pointer-events: none; transform: translateX(40px); }
+.screen.slide-left { transform: translateX(-40px); opacity: 0; pointer-events: none; }
+
+/* SCROLLABLE CONTENT */
+.scroll-area { flex: 1; overflow-y: auto; overflow-x: hidden; scrollbar-width: none; -webkit-overflow-scrolling: touch; }
+.scroll-area::-webkit-scrollbar { display: none; }
+
+/* STATUS BAR */
+.status-bar {
+  height: 50px; padding: 16px 24px 0;
+  display: flex; align-items: center; justify-content: space-between;
+  flex-shrink: 0; position: relative; z-index: 10;
+}
+.status-time { font-size: 15px; font-weight: 600; color: white; }
+.status-icons { display: flex; align-items: center; gap: 6px; }
+.status-icons svg { width: 16px; height: 16px; fill: white; opacity: 0.9; }
+.battery { font-size: 12px; color: white; font-weight: 500; }
+
+/* BOTTOM NAV */
+.bottom-nav {
+  height: 84px; background: rgba(4,31,53,0.96);
+  border-top: 1px solid rgba(0,229,255,0.12);
+  display: flex; align-items: flex-start; justify-content: space-around;
+  padding: 12px 8px 0; flex-shrink: 0;
+  backdrop-filter: blur(20px);
+}
+.nav-btn {
+  display: flex; flex-direction: column; align-items: center; gap: 4px;
+  cursor: pointer; flex: 1; padding: 4px; border: none; background: none;
+  transition: all 0.2s; position: relative;
+}
+.nav-btn .nav-icon-wrap {
+  width: 44px; height: 32px; border-radius: 16px;
+  display: flex; align-items: center; justify-content: center;
+  transition: all 0.2s;
+}
+.nav-btn.active .nav-icon-wrap { background: var(--cyan-dim); }
+.nav-btn svg { width: 22px; height: 22px; }
+.nav-btn .nav-lbl { font-size: 10px; font-weight: 500; color: var(--muted); letter-spacing: 0.3px; }
+.nav-btn.active .nav-lbl { color: var(--cyan); }
+.nav-badge {
+  position: absolute; top: 0; right: 14px;
+  width: 16px; height: 16px; border-radius: 50%;
+  background: var(--coral); font-size: 9px; font-weight: 700;
+  color: white; display: flex; align-items: center; justify-content: center;
+}
+
+/* ======================== SCREEN 1: EXPLORE ======================== */
+#screen-explore { background: var(--deep); }
+.explore-header {
+  padding: 0 20px 16px;
+  background: linear-gradient(180deg, rgba(4,31,53,0.98) 0%, rgba(4,31,53,0) 100%);
+  position: relative; z-index: 2;
+}
+.explore-top { display: flex; align-items: center; justify-content: space-between; margin-bottom: 16px; }
+.brand { font-family: 'Bebas Neue', cursive; font-size: 32px; letter-spacing: 4px; color: white; }
+.brand span { color: var(--cyan); }
+.header-actions { display: flex; align-items: center; gap: 10px; }
+.icon-btn {
+  width: 38px; height: 38px; border-radius: 50%;
+  background: rgba(255,255,255,0.06);
+  border: 1px solid rgba(0,229,255,0.15);
+  display: flex; align-items: center; justify-content: center;
+  cursor: pointer; transition: all 0.2s;
+}
+.icon-btn:hover { background: var(--cyan-dim); border-color: var(--cyan); }
+.icon-btn svg { width: 18px; height: 18px; }
+
+/* Search */
+.search-wrap { position: relative; }
+.search-input {
+  width: 100%; height: 44px;
+  background: rgba(255,255,255,0.05);
+  border: 1px solid rgba(0,229,255,0.18);
+  border-radius: 22px;
+  padding: 0 16px 0 44px;
+  font-family: 'DM Sans', sans-serif;
+  font-size: 13px; color: var(--text);
+  outline: none; transition: all 0.3s;
+}
+.search-input::placeholder { color: var(--muted); }
+.search-input:focus { border-color: var(--cyan); background: rgba(0,229,255,0.04); box-shadow: 0 0 0 3px rgba(0,229,255,0.08); }
+.search-icon { position: absolute; left: 14px; top: 50%; transform: translateY(-50%); pointer-events: none; }
+.search-icon svg { width: 18px; height: 18px; fill: var(--muted); }
+.search-filter {
+  position: absolute; right: 10px; top: 50%; transform: translateY(-50%);
+  width: 28px; height: 28px; border-radius: 14px;
+  background: var(--cyan-dim); border: 1px solid var(--cyan);
+  display: flex; align-items: center; justify-content: center; cursor: pointer;
+}
+.search-filter svg { width: 14px; height: 14px; fill: var(--cyan); }
+
+/* Identify hero */
+.identify-hero {
+  margin: 16px 20px;
+  height: 160px; border-radius: 28px;
+  background: linear-gradient(135deg, #063352 0%, #021824 100%);
+  border: 1px solid rgba(0,229,255,0.25);
+  position: relative; overflow: hidden; cursor: pointer;
+  display: flex; align-items: flex-end; padding: 18px;
+  transition: all 0.3s;
+}
+.identify-hero:hover { transform: scale(1.01); border-color: var(--cyan); }
+.identify-hero::before {
+  content: ''; position: absolute; inset: 0;
+  background: radial-gradient(circle at 75% 50%, rgba(0,229,255,0.12) 0%, transparent 60%);
+}
+.scan-frame {
+  position: absolute; right: 20px; top: 50%; transform: translateY(-50%);
+  width: 110px; height: 100px;
+}
+.scan-corner {
+  position: absolute; width: 18px; height: 18px;
+  border-color: var(--cyan); border-style: solid;
+  opacity: 0.8;
+}
+.sc-tl { top: 0; left: 0; border-width: 2px 0 0 2px; border-radius: 4px 0 0 0; }
+.sc-tr { top: 0; right: 0; border-width: 2px 2px 0 0; border-radius: 0 4px 0 0; }
+.sc-bl { bottom: 0; left: 0; border-width: 0 0 2px 2px; border-radius: 0 0 0 4px; }
+.sc-br { bottom: 0; right: 0; border-width: 0 2px 2px 0; border-radius: 0 0 4px 0; }
+.scan-line {
+  position: absolute; left: 2px; right: 2px; height: 2px;
+  background: linear-gradient(90deg, transparent, var(--cyan), transparent);
+  animation: scanmove 2.5s ease-in-out infinite;
+}
+@keyframes scanmove {
+  0%, 100% { top: 10%; opacity: 0.4; }
+  50% { top: 85%; opacity: 1; }
+}
+.hero-fish-img {
+  position: absolute; right: 18px; top: 50%; transform: translateY(-50%);
+  width: 130px; height: 90px; object-fit: contain;
+  filter: drop-shadow(0 0 12px rgba(0,229,255,0.3));
+  animation: fishswim 4s ease-in-out infinite;
+}
+@keyframes fishswim {
+  0%, 100% { transform: translateY(-50%) rotate(-3deg); }
+  50% { transform: translateY(-58%) rotate(3deg); }
+}
+.hero-text { position: relative; z-index: 1; }
+.hero-tag { font-size: 10px; letter-spacing: 2.5px; text-transform: uppercase; color: var(--cyan); opacity: 0.8; margin-bottom: 4px; }
+.hero-title { font-family: 'Bebas Neue', cursive; font-size: 24px; letter-spacing: 2px; color: white; line-height: 1.1; }
+.hero-cta {
+  margin-top: 8px; padding: 6px 14px; border-radius: 20px;
+  background: var(--cyan); color: var(--deep);
+  font-size: 11px; font-weight: 600; letter-spacing: 0.5px;
+  display: inline-block; cursor: pointer;
+}
+
+/* Sections */
+.section-head { padding: 0 20px 10px; display: flex; align-items: center; justify-content: space-between; }
+.section-title { font-size: 11px; letter-spacing: 2px; text-transform: uppercase; color: var(--muted); font-weight: 500; }
+.section-link { font-size: 12px; color: var(--cyan); cursor: pointer; }
+
+/* Region chips */
+.regions-scroll { display: flex; gap: 8px; padding: 0 20px 16px; overflow-x: auto; scrollbar-width: none; }
+.regions-scroll::-webkit-scrollbar { display: none; }
+.region-chip {
+  flex-shrink: 0; padding: 8px 16px; border-radius: 22px;
+  font-size: 12px; font-weight: 500; cursor: pointer;
+  transition: all 0.2s; display: flex; align-items: center; gap: 6px; white-space: nowrap;
+}
+.region-chip.on { background: var(--cyan); color: var(--deep); }
+.region-chip.off { background: rgba(255,255,255,0.05); border: 1px solid rgba(0,229,255,0.18); color: var(--muted); }
+.region-chip.off:hover { border-color: var(--cyan); color: var(--text); }
+
+/* Fish cards grid */
+.fish-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; padding: 0 20px; }
+.fish-card {
+  background: var(--panel); border-radius: 20px; overflow: hidden;
+  border: 1px solid rgba(0,229,255,0.1); cursor: pointer;
+  transition: all 0.3s; position: relative;
+}
+.fish-card:hover { transform: translateY(-3px); border-color: rgba(0,229,255,0.4); box-shadow: 0 8px 32px rgba(0,229,255,0.1); }
+.fish-card-img {
+  width: 100%; height: 100px; object-fit: cover;
+  background: var(--mid);
+}
+.fish-card-body { padding: 10px 12px 12px; }
+.fish-card-name { font-size: 12px; font-weight: 600; color: white; line-height: 1.3; }
+.fish-card-sci { font-size: 10px; color: var(--muted); font-style: italic; margin-top: 2px; }
+.fish-card-footer { display: flex; align-items: center; justify-content: space-between; margin-top: 8px; }
+.region-badge { font-size: 9px; color: var(--cyan); background: var(--cyan-dim); padding: 3px 8px; border-radius: 8px; border: 1px solid rgba(0,229,255,0.2); }
+.seen-mark {
+  position: absolute; top: 8px; left: 8px;
+  width: 22px; height: 22px; border-radius: 50%;
+  background: var(--success); display: flex; align-items: center; justify-content: center;
+  box-shadow: 0 0 8px rgba(46,213,115,0.5);
+}
+.seen-mark svg { width: 12px; height: 12px; fill: white; }
+.danger-badge {
+  position: absolute; top: 8px; right: 8px;
+  background: rgba(255,71,87,0.85); border-radius: 6px;
+  padding: 2px 6px; font-size: 9px; color: white; font-weight: 600;
+}
+.fav-btn {
+  width: 24px; height: 24px; border-radius: 50%; border: none;
+  background: rgba(244,197,66,0.1); display: flex; align-items: center; justify-content: center;
+  cursor: pointer; transition: all 0.2s;
+}
+.fav-btn svg { width: 13px; height: 13px; }
+.fav-btn.on svg { fill: var(--gold); }
+.fav-btn.off svg { fill: none; stroke: var(--muted); stroke-width: 2; }
+
+/* ======================== SCREEN 2: FISH DETAIL ======================== */
+#screen-detail { background: var(--deep); }
+.detail-hero {
+  height: 280px; position: relative; overflow: hidden; flex-shrink: 0;
+  background: linear-gradient(135deg, #0a4a6e 0%, #021520 100%);
+}
+.detail-hero-img { width: 100%; height: 100%; object-fit: cover; opacity: 0.85; }
+.detail-hero-overlay {
+  position: absolute; inset: 0;
+  background: linear-gradient(to top, var(--deep) 0%, rgba(2,21,32,0.3) 50%, transparent 100%);
+}
+.detail-back {
+  position: absolute; top: 58px; left: 16px; z-index: 10;
+  width: 38px; height: 38px; border-radius: 50%;
+  background: rgba(0,0,0,0.5); border: 1px solid rgba(255,255,255,0.15);
+  display: flex; align-items: center; justify-content: center; cursor: pointer;
+  backdrop-filter: blur(8px);
+}
+.detail-back svg { width: 18px; height: 18px; fill: white; }
+.detail-share {
+  position: absolute; top: 58px; right: 16px; z-index: 10;
+  width: 38px; height: 38px; border-radius: 50%;
+  background: rgba(0,0,0,0.5); border: 1px solid rgba(255,255,255,0.15);
+  display: flex; align-items: center; justify-content: center; cursor: pointer;
+  backdrop-filter: blur(8px);
+}
+.detail-share svg { width: 18px; height: 18px; fill: white; }
+.home-btn {
+  display: flex; align-items: center; gap: 8px;
+  padding: 8px 16px 8px 10px; border-radius: 22px;
+  background: rgba(0,229,255,0.1); border: 1px solid rgba(0,229,255,0.3);
+  cursor: pointer; transition: all 0.2s; width: fit-content;
+  margin: 0 0 14px 0;
+}
+.home-btn:hover { background: rgba(0,229,255,0.2); border-color: var(--cyan); transform: translateX(-2px); }
+.home-btn svg { width: 16px; height: 16px; fill: var(--cyan); flex-shrink: 0; }
+.home-btn span { font-size: 12px; font-weight: 600; color: var(--cyan); letter-spacing: 0.5px; }
+.home-btn-float {
+  position: absolute; top: 58px; left: 16px; z-index: 20;
+  display: flex; align-items: center; gap: 7px;
+  padding: 8px 14px 8px 10px; border-radius: 22px;
+  background: rgba(0,0,0,0.55); border: 1px solid rgba(0,229,255,0.35);
+  cursor: pointer; transition: all 0.2s; backdrop-filter: blur(10px);
+}
+.home-btn-float:hover { background: rgba(0,229,255,0.15); border-color: var(--cyan); }
+.home-btn-float svg { width: 15px; height: 15px; fill: var(--cyan); }
+.home-btn-float span { font-size: 11px; font-weight: 600; color: var(--cyan); letter-spacing: 0.5px; }
+.detail-title-block {
+  position: absolute; bottom: 16px; left: 20px; right: 20px; z-index: 5;
+}
+.detail-es { font-family: 'Bebas Neue', cursive; font-size: 34px; letter-spacing: 2px; color: white; line-height: 1; }
+.detail-en { font-size: 13px; color: var(--cyan); font-weight: 500; letter-spacing: 0.5px; margin-top: 2px; }
+.detail-sci { font-size: 11px; color: rgba(255,255,255,0.4); font-style: italic; margin-top: 1px; }
+
+.detail-body { padding: 20px; display: flex; flex-direction: column; gap: 18px; }
+
+/* Tags */
+.tags { display: flex; flex-wrap: wrap; gap: 6px; }
+.tag { padding: 5px 12px; border-radius: 14px; font-size: 11px; font-weight: 500; letter-spacing: 0.3px; }
+.tag.region { background: var(--cyan-dim); color: var(--cyan); border: 1px solid rgba(0,229,255,0.2); }
+.tag.family { background: rgba(255,107,53,0.1); color: var(--coral); border: 1px solid rgba(255,107,53,0.2); }
+.tag.depth { background: rgba(255,255,255,0.05); color: var(--text); border: 1px solid rgba(255,255,255,0.1); }
+.tag.danger { background: rgba(255,71,87,0.1); color: var(--danger); border: 1px solid rgba(255,71,87,0.2); }
+
+/* Stats */
+.stats-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+.stat-box {
+  background: rgba(255,255,255,0.03); border: 1px solid rgba(0,229,255,0.1);
+  border-radius: 14px; padding: 12px 8px; text-align: center;
+}
+.stat-icon { font-size: 18px; margin-bottom: 4px; }
+.stat-val { font-family: 'Bebas Neue', cursive; font-size: 18px; color: white; letter-spacing: 1px; line-height: 1; }
+.stat-lbl { font-size: 9px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.5px; margin-top: 3px; }
+
+/* Description */
+.detail-desc { font-size: 13px; line-height: 1.75; color: var(--muted); }
+
+/* Range map placeholder */
+.range-map {
+  background: rgba(0,229,255,0.04); border: 1px solid rgba(0,229,255,0.15);
+  border-radius: 16px; padding: 14px 16px;
+}
+.range-map-title { font-size: 11px; letter-spacing: 1.5px; text-transform: uppercase; color: var(--muted); margin-bottom: 10px; }
+.range-regions { display: flex; flex-wrap: wrap; gap: 6px; }
+
+/* CTA buttons */
+.cta-row { display: flex; gap: 10px; }
+.cta-primary {
+  flex: 1; height: 50px; border-radius: 16px;
+  background: var(--cyan); color: var(--deep);
+  border: none; font-family: 'DM Sans', sans-serif;
+  font-size: 13px; font-weight: 600; letter-spacing: 0.5px;
+  cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 8px;
+  transition: all 0.2s;
+}
+.cta-primary:hover { transform: scale(1.02); box-shadow: 0 4px 20px rgba(0,229,255,0.3); }
+.cta-primary svg { width: 18px; height: 18px; fill: var(--deep); }
+.cta-secondary {
+  width: 50px; height: 50px; border-radius: 16px;
+  background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.1);
+  display: flex; align-items: center; justify-content: center; cursor: pointer;
+  transition: all 0.2s;
+}
+.cta-secondary:hover { border-color: var(--gold); background: rgba(244,197,66,0.08); }
+.cta-secondary svg { width: 20px; height: 20px; }
+
+/* ======================== SCREEN 3: CAMERA ======================== */
+#screen-camera { background: #000; }
+.camera-area {
+  flex: 1; position: relative; overflow: hidden;
+  background: linear-gradient(180deg, #041220 0%, #000 100%);
+  display: flex; align-items: center; justify-content: center;
+}
+.camera-preview {
+  position: absolute; inset: 0;
+  display: flex; align-items: center; justify-content: center;
+}
+.camera-fish-demo {
+  width: 260px; height: 180px; object-fit: contain;
+  filter: drop-shadow(0 0 30px rgba(0,229,255,0.2));
+  animation: fishswim 4s ease-in-out infinite;
+}
+.camera-overlay {
+  position: absolute; inset: 0;
+  background:
+    linear-gradient(to bottom, rgba(0,0,0,0.6) 0%, transparent 30%, transparent 70%, rgba(0,0,0,0.6) 100%);
+}
+.camera-corners {
+  position: absolute; inset: 0;
+  display: flex; align-items: center; justify-content: center;
+}
+.cam-frame {
+  width: 240px; height: 180px; position: relative;
+  animation: framebeat 3s ease-in-out infinite;
+}
+@keyframes framebeat {
+  0%, 100% { opacity: 0.6; }
+  50% { opacity: 1; }
+}
+.cam-c { position: absolute; width: 24px; height: 24px; border-color: var(--cyan); border-style: solid; }
+.cam-c.tl { top: 0; left: 0; border-width: 3px 0 0 3px; border-radius: 6px 0 0 0; }
+.cam-c.tr { top: 0; right: 0; border-width: 3px 3px 0 0; border-radius: 0 6px 0 0; }
+.cam-c.bl { bottom: 0; left: 0; border-width: 0 0 3px 3px; border-radius: 0 0 0 6px; }
+.cam-c.br { bottom: 0; right: 0; border-width: 0 3px 3px 0; border-radius: 0 0 6px 0; }
+.cam-scan-line {
+  position: absolute; left: 0; right: 0; height: 2px;
+  background: linear-gradient(90deg, transparent, var(--cyan), transparent);
+  animation: scanmove 2.5s ease-in-out infinite;
+}
+.cam-status {
+  position: absolute; top: 60px; left: 0; right: 0;
+  display: flex; flex-direction: column; align-items: center; gap: 6px;
+}
+.cam-status-text { font-size: 12px; letter-spacing: 2px; text-transform: uppercase; color: var(--cyan); opacity: 0.8; }
+.cam-ai-dots { display: flex; gap: 4px; }
+.cam-dot { width: 5px; height: 5px; border-radius: 50%; background: var(--cyan); animation: blink 1.2s ease-in-out infinite; }
+.cam-dot:nth-child(2) { animation-delay: 0.2s; }
+.cam-dot:nth-child(3) { animation-delay: 0.4s; }
+@keyframes blink { 0%, 100% { opacity: 0.2; transform: scale(0.8); } 50% { opacity: 1; transform: scale(1.2); } }
+
+.camera-controls {
+  height: 160px; background: rgba(0,0,0,0.9);
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 20px;
+  padding: 0 30px;
+}
+.cam-mode-row { display: flex; gap: 24px; }
+.cam-mode {
+  font-size: 11px; letter-spacing: 1.5px; text-transform: uppercase;
+  color: var(--muted); cursor: pointer; padding-bottom: 4px;
+  transition: all 0.2s;
+}
+.cam-mode.active { color: var(--gold); border-bottom: 2px solid var(--gold); }
+.cam-main-row { display: flex; align-items: center; gap: 40px; }
+.cam-gallery-btn {
+  width: 52px; height: 52px; border-radius: 12px; overflow: hidden;
+  border: 2px solid rgba(255,255,255,0.2); cursor: pointer;
+  background: var(--mid); display: flex; align-items: center; justify-content: center;
+}
+.cam-gallery-btn svg { width: 22px; height: 22px; fill: rgba(255,255,255,0.5); }
+.cam-shutter {
+  width: 72px; height: 72px; border-radius: 50%;
+  border: 3px solid white; cursor: pointer;
+  display: flex; align-items: center; justify-content: center;
+  transition: all 0.1s;
+}
+.cam-shutter:active { transform: scale(0.92); }
+.cam-shutter-inner { width: 58px; height: 58px; border-radius: 50%; background: white; transition: all 0.1s; }
+.cam-shutter:active .cam-shutter-inner { background: #ddd; }
+.cam-flip {
+  width: 52px; height: 52px; border-radius: 50%;
+  background: rgba(255,255,255,0.08);
+  display: flex; align-items: center; justify-content: center; cursor: pointer;
+}
+.cam-flip svg { width: 22px; height: 22px; fill: white; }
+
+/* ======================== SCREEN 4: LOGBOOK ======================== */
+#screen-logbook { background: var(--deep); }
+.logbook-header { padding: 0 20px 16px; }
+.logbook-top { display: flex; align-items: center; justify-content: space-between; margin-bottom: 20px; }
+.logbook-brand { font-family: 'Bebas Neue', cursive; font-size: 32px; letter-spacing: 3px; color: white; }
+.logbook-brand span { color: var(--cyan); }
+.add-dive-btn {
+  height: 38px; padding: 0 16px; border-radius: 20px;
+  background: var(--cyan); color: var(--deep); border: none;
+  font-family: 'DM Sans', sans-serif; font-size: 12px; font-weight: 600;
+  cursor: pointer; display: flex; align-items: center; gap: 6px; letter-spacing: 0.3px;
+}
+.add-dive-btn svg { width: 14px; height: 14px; fill: var(--deep); }
+
+/* Stats bar */
+.stats-bar { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-bottom: 20px; }
+.stat-pill {
+  background: rgba(255,255,255,0.04); border: 1px solid rgba(0,229,255,0.12);
+  border-radius: 14px; padding: 12px; text-align: center;
+}
+.stat-pill-val { font-family: 'Bebas Neue', cursive; font-size: 26px; color: white; letter-spacing: 1px; line-height: 1; }
+.stat-pill-lbl { font-size: 10px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.5px; margin-top: 3px; }
+
+/* Dive entries */
+.dive-entry {
+  margin: 0 20px 14px;
+  background: var(--panel); border: 1px solid rgba(0,229,255,0.12);
+  border-radius: 24px; overflow: hidden; cursor: pointer;
+  transition: all 0.3s;
+}
+.dive-entry:hover { border-color: rgba(0,229,255,0.35); transform: translateY(-1px); }
+.dive-entry-header {
+  padding: 16px 16px 0;
+  display: flex; align-items: flex-start; justify-content: space-between;
+}
+.dive-info {}
+.dive-site { font-size: 14px; font-weight: 600; color: white; line-height: 1.3; }
+.dive-location { font-size: 11px; color: var(--cyan); margin-top: 2px; display: flex; align-items: center; gap: 4px; }
+.dive-location svg { width: 11px; height: 11px; fill: var(--cyan); }
+.dive-meta { font-size: 10px; color: var(--muted); margin-top: 4px; display: flex; align-items: center; gap: 10px; }
+.dive-meta-item { display: flex; align-items: center; gap: 3px; }
+.dive-meta-item svg { width: 11px; height: 11px; fill: var(--muted); }
+.dive-count {
+  background: var(--cyan-dim); border: 1px solid rgba(0,229,255,0.3);
+  border-radius: 10px; padding: 4px 10px;
+  font-size: 11px; font-weight: 600; color: var(--cyan);
+  white-space: nowrap;
+}
+
+/* Species in dive */
+.dive-species { padding: 14px 16px 16px; display: flex; flex-direction: column; gap: 8px; }
+.species-row { display: flex; gap: 8px; flex-wrap: wrap; }
+.species-card {
+  display: flex; align-items: center; gap: 8px;
+  background: rgba(255,255,255,0.04); border: 1px solid rgba(255,255,255,0.07);
+  border-radius: 12px; padding: 6px 12px 6px 6px; cursor: pointer;
+  transition: all 0.2s;
+}
+.species-card:hover { border-color: rgba(0,229,255,0.3); background: var(--cyan-dim); }
+.species-photo {
+  width: 36px; height: 36px; border-radius: 8px; object-fit: cover;
+  background: var(--mid); flex-shrink: 0;
+}
+.species-text {}
+.species-name { font-size: 11px; font-weight: 500; color: white; line-height: 1.2; }
+.species-en { font-size: 9px; color: var(--muted); }
+.dive-notes {
+  margin: 0 16px 14px;
+  padding: 10px 14px; background: rgba(255,255,255,0.03);
+  border-radius: 10px; font-size: 11px; color: var(--muted); line-height: 1.5;
+  border-left: 2px solid rgba(0,229,255,0.3);
+}
+
+/* ======================== SCREEN 5: PROFILE ======================== */
+#screen-profile { background: var(--deep); }
+.profile-hero {
+  height: 200px; position: relative; overflow: hidden;
+  background: linear-gradient(135deg, #063352 0%, #021520 100%);
+  display: flex; flex-direction: column; align-items: center; justify-content: flex-end;
+  padding-bottom: 20px;
+}
+.profile-bg-pattern {
+  position: absolute; inset: 0; opacity: 0.05;
+  background-image: radial-gradient(circle, var(--cyan) 1px, transparent 1px);
+  background-size: 20px 20px;
+}
+.profile-avatar {
+  width: 72px; height: 72px; border-radius: 50%;
+  border: 3px solid var(--cyan); overflow: hidden;
+  background: var(--mid); font-size: 32px;
+  display: flex; align-items: center; justify-content: center;
+  box-shadow: 0 0 20px rgba(0,229,255,0.3);
+  margin-bottom: 10px;
+}
+.profile-name { font-family: 'Bebas Neue', cursive; font-size: 24px; letter-spacing: 2px; color: white; }
+.profile-level { font-size: 11px; color: var(--cyan); letter-spacing: 1px; margin-top: 2px; }
+.profile-edit-btn {
+  position: absolute; top: 58px; right: 16px;
+  width: 36px; height: 36px; border-radius: 50%;
+  background: rgba(0,0,0,0.4); border: 1px solid rgba(255,255,255,0.15);
+  display: flex; align-items: center; justify-content: center; cursor: pointer;
+}
+.profile-edit-btn svg { width: 16px; height: 16px; fill: white; }
+
+.profile-body { padding: 20px; display: flex; flex-direction: column; gap: 20px; }
+
+.achievements-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; }
+.achievement {
+  background: rgba(255,255,255,0.03); border: 1px solid rgba(0,229,255,0.1);
+  border-radius: 14px; padding: 12px 8px; text-align: center;
+  transition: all 0.2s; cursor: pointer;
+}
+.achievement.earned { border-color: rgba(244,197,66,0.3); background: rgba(244,197,66,0.05); }
+.achievement:hover { transform: translateY(-2px); }
+.ach-icon { font-size: 22px; margin-bottom: 4px; }
+.ach-name { font-size: 9px; color: var(--muted); line-height: 1.3; text-align: center; }
+.achievement.earned .ach-name { color: var(--gold); }
+
+.profile-menu { display: flex; flex-direction: column; gap: 2px; }
+.menu-item {
+  display: flex; align-items: center; gap: 14px;
+  padding: 14px 16px; border-radius: 14px; cursor: pointer;
+  transition: all 0.2s;
+}
+.menu-item:hover { background: rgba(255,255,255,0.04); }
+.menu-icon {
+  width: 38px; height: 38px; border-radius: 12px;
+  display: flex; align-items: center; justify-content: center;
+}
+.menu-icon svg { width: 18px; height: 18px; }
+.menu-label { font-size: 14px; color: var(--text); flex: 1; font-weight: 500; }
+.menu-sublabel { font-size: 11px; color: var(--muted); margin-top: 1px; }
+.menu-arrow { opacity: 0.3; }
+.menu-arrow svg { width: 16px; height: 16px; fill: var(--muted); }
+
+/* TOAST */
+.toast {
+  position: absolute; bottom: 96px; left: 20px; right: 20px;
+  background: var(--surface); border: 1px solid var(--cyan);
+  border-radius: 16px; padding: 12px 16px;
+  display: flex; align-items: center; gap: 12px;
+  opacity: 0; transform: translateY(20px);
+  transition: all 0.4s; pointer-events: none; z-index: 50;
+}
+.toast.show { opacity: 1; transform: translateY(0); }
+.toast-icon { font-size: 20px; flex-shrink: 0; }
+.toast-text { font-size: 12px; color: var(--text); font-weight: 500; }
+
+/* MODAL overlay */
+.modal-overlay {
+  position: absolute; inset: 0; background: rgba(0,0,0,0.7);
+  z-index: 200; display: flex; align-items: flex-end;
+  opacity: 0; pointer-events: none; transition: opacity 0.3s;
+}
+.modal-overlay.show { opacity: 1; pointer-events: all; }
+.modal-sheet {
+  width: 100%; background: var(--panel); border-radius: 28px 28px 0 0;
+  padding: 20px; border: 1px solid rgba(0,229,255,0.15);
+  transform: translateY(100%); transition: transform 0.4s cubic-bezier(0.4,0,0.2,1);
+}
+.modal-overlay.show .modal-sheet { transform: translateY(0); }
+.modal-handle { width: 40px; height: 4px; border-radius: 2px; background: rgba(255,255,255,0.15); margin: 0 auto 18px; }
+.modal-title { font-family: 'Bebas Neue', cursive; font-size: 22px; letter-spacing: 2px; color: white; margin-bottom: 4px; }
+.modal-sub { font-size: 12px; color: var(--muted); margin-bottom: 18px; }
+.modal-input {
+  width: 100%; height: 44px; background: rgba(255,255,255,0.05);
+  border: 1px solid rgba(0,229,255,0.18); border-radius: 14px;
+  padding: 0 16px; font-family: 'DM Sans', sans-serif; font-size: 13px;
+  color: var(--text); outline: none; margin-bottom: 12px;
+}
+.modal-input:focus { border-color: var(--cyan); }
+.modal-row { display: flex; gap: 8px; margin-bottom: 12px; }
+.modal-input-sm {
+  flex: 1; height: 44px; background: rgba(255,255,255,0.05);
+  border: 1px solid rgba(0,229,255,0.18); border-radius: 14px;
+  padding: 0 14px; font-family: 'DM Sans', sans-serif; font-size: 13px;
+  color: var(--text); outline: none;
+}
+.modal-input-sm:focus { border-color: var(--cyan); }
+.modal-btn {
+  width: 100%; height: 50px; border-radius: 16px;
+  background: var(--cyan); color: var(--deep); border: none;
+  font-family: 'DM Sans', sans-serif; font-size: 14px; font-weight: 600;
+  cursor: pointer; margin-top: 4px;
+  transition: all 0.2s;
+}
+.modal-btn:hover { transform: scale(1.01); box-shadow: 0 4px 20px rgba(0,229,255,0.3); }
+
+/* Spacer */
+.pb { height: 20px; }
+</style>
+</head>
+<body>
+
+<!-- Background bubbles -->
+<div class="bg-bubbles" id="bubbles"></div>
+
+<div class="outer">
+<div class="phone-shell">
+
+  <!-- Dynamic Island -->
+  <div class="dynamic-island">
+    <div class="di-dot"></div>
+    <div class="di-camera"></div>
+  </div>
+
+  <!-- TOAST -->
+  <div class="toast" id="toast">
+    <span class="toast-icon">✅</span>
+    <span class="toast-text" id="toast-text">¡Especie añadida a tu bitácora!</span>
+  </div>
+
+  <!-- ADD DIVE MODAL -->
+  <div class="modal-overlay" id="modal-add-dive">
+    <div class="modal-sheet">
+      <div class="modal-handle"></div>
+      <div class="modal-title">NUEVA INMERSIÓN</div>
+      <div class="modal-sub">Registra los detalles de tu buceo</div>
+      <input class="modal-input" placeholder="Nombre del sitio (ej: Saba Wreck, Curaçao)" />
+      <div class="modal-row">
+        <input class="modal-input-sm" placeholder="Profundidad (m)" />
+        <input class="modal-input-sm" placeholder="Duración (min)" />
+        <input class="modal-input-sm" placeholder="Temp (°C)" />
+      </div>
+      <input class="modal-input" placeholder="Notas de la inmersión..." />
+      <button class="modal-btn" onclick="closeModal()">Guardar Inmersión</button>
+    </div>
+  </div>
+
+  <!-- ===== SCREEN 1: EXPLORE ===== -->
+  <div class="screen" id="screen-explore">
+    <div class="status-bar">
+      <span class="status-time">9:41</span>
+      <div class="status-icons">
+        <svg viewBox="0 0 24 24"><path d="M1 6l10 10L23 4"/></svg>
+        <svg viewBox="0 0 24 24"><path d="M5 12.55a11 11 0 0 1 14.08 0M1.42 9a16 16 0 0 1 21.16 0M8.53 16.11a6 6 0 0 1 6.95 0M12 20h.01"/></svg>
+        <span class="battery">87%</span>
+      </div>
+    </div>
+    <div class="scroll-area">
+      <div class="explore-header">
+        <div class="explore-top">
+          <div class="brand">DIVE<span>ID</span></div>
+          <div class="header-actions">
+            <div class="icon-btn" onclick="showToast('🔔 Sin notificaciones nuevas')">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width:18px;height:18px;color:var(--muted)"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+            </div>
+            <div class="icon-btn" onclick="showToast('⚙️ Configuración próximamente')">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width:18px;height:18px;color:var(--muted)"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+            </div>
+          </div>
+        </div>
+        <div class="search-wrap">
+          <div class="search-icon"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65" stroke="currentColor" stroke-width="2" style="fill:none"/></svg></div>
+          <input class="search-input" placeholder="Buscar en español o English..." oninput="filterSearch(this.value)"/>
+          <div class="search-filter">
+            <svg viewBox="0 0 24 24"><polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3"/></svg>
+          </div>
+        </div>
+      </div>
+
+      <!-- Identify hero -->
+      <div class="identify-hero" onclick="switchScreen('camera')">
+        <div class="scan-frame">
+          <div class="scan-corner sc-tl"></div><div class="scan-corner sc-tr"></div>
+          <div class="scan-corner sc-bl"></div><div class="scan-corner sc-br"></div>
+          <div class="scan-line"></div>
+        </div>
+        <img class="hero-fish-img"
+          src="https://upload.wikimedia.org/wikipedia/commons/thumb/b/b9/Above_Underwater.jpg/320px-Above_Underwater.jpg"
+          onerror="this.style.display='none'"
+          alt="fish" />
+        <div class="hero-text">
+          <div class="hero-tag">IA · Identificación Instantánea</div>
+          <div class="hero-title">FOTOGRAFÍA<br>UN PEZ</div>
+          <div class="hero-cta">Abrir Cámara →</div>
+        </div>
+      </div>
+
+      <!-- Regions -->
+      <div class="section-head">
+        <span class="section-title">Regiones</span>
+      </div>
+      <div class="regions-scroll">
+        <div class="region-chip on" onclick="filterRegion(this,'all')">🌊 Todos</div>
+        <div class="region-chip off" onclick="filterRegion(this,'caribbean')">🏝️ Caribe</div>
+        <div class="region-chip off" onclick="filterRegion(this,'oceania')">🌏 Oceanía</div>
+        <div class="region-chip off" onclick="filterRegion(this,'redSea')">🔴 Mar Rojo</div>
+        <div class="region-chip off" onclick="filterRegion(this,'med')">🫧 Mediterráneo</div>
+        <div class="region-chip off" onclick="filterRegion(this,'indo')">🐚 Indo-Pacífico</div>
+      </div>
+
+      <!-- Fish grid -->
+      <div class="section-head">
+        <span class="section-title">Especies</span>
+        <span class="section-link">Ver todas →</span>
+      </div>
+      <div class="fish-grid" id="fish-grid">
+        <!-- Cards injected by JS -->
+      </div>
+      <div class="pb"></div>
+    </div>
+    <div class="bottom-nav">
+      <button class="nav-btn active" onclick="switchScreen('explore')">
+        <div class="nav-icon-wrap">
+          <svg viewBox="0 0 24 24" fill="none" stroke="var(--cyan)" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
+        </div>
+        <span class="nav-lbl">Explorar</span>
+      </button>
+      <button class="nav-btn" onclick="switchScreen('camera')">
+        <div class="nav-icon-wrap">
+          <svg viewBox="0 0 24 24" fill="none" stroke="var(--muted)" stroke-width="2"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>
+        </div>
+        <span class="nav-lbl">Identificar</span>
+      </button>
+      <button class="nav-btn" onclick="switchScreen('logbook')">
+        <div class="nav-icon-wrap">
+          <svg viewBox="0 0 24 24" fill="none" stroke="var(--muted)" stroke-width="2"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>
+        </div>
+        <span class="nav-lbl">Bitácora</span>
+      </button>
+      <button class="nav-btn" onclick="switchScreen('profile')">
+        <div class="nav-icon-wrap">
+          <svg viewBox="0 0 24 24" fill="none" stroke="var(--muted)" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+        </div>
+        <span class="nav-lbl">Perfil</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- ===== SCREEN 2: DETAIL ===== -->
+  <div class="screen hidden" id="screen-detail">
+    <div class="detail-hero">
+      <img class="detail-hero-img" id="detail-img" src="" alt="fish" />
+      <div class="detail-hero-overlay"></div>
+      <div class="home-btn-float" onclick="switchScreen('explore')">
+        <svg viewBox="0 0 24 24"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+        <span>Menú Principal</span>
+      </div>
+      <div class="detail-share" onclick="showToast('🔗 Enlace copiado')">
+        <svg viewBox="0 0 24 24"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/></svg>
+      </div>
+      <div class="detail-title-block">
+        <div class="detail-es" id="detail-es"></div>
+        <div class="detail-en" id="detail-en"></div>
+        <div class="detail-sci" id="detail-sci"></div>
+      </div>
+    </div>
+    <div class="scroll-area">
+      <div class="detail-body">
+        <div class="tags" id="detail-tags"></div>
+        <div class="stats-grid" id="detail-stats"></div>
+        <div class="detail-desc" id="detail-desc"></div>
+        <div class="range-map">
+          <div class="range-map-title">Distribución Geográfica</div>
+          <div class="range-regions" id="detail-range"></div>
+        </div>
+        <div class="cta-row">
+          <button class="cta-primary" id="detail-cta" onclick="addToLogbook()">
+            <svg viewBox="0 0 24 24"><path d="M12 5v14"/><path d="M5 12h14"/></svg>
+            Añadir a Bitácora
+          </button>
+          <div class="cta-secondary" onclick="toggleFav()">
+            <svg viewBox="0 0 24 24" id="fav-icon" fill="none" stroke="var(--gold)" stroke-width="2"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+          </div>
+        </div>
+      </div>
+      <div class="pb"></div>
+    </div>
+    <div class="bottom-nav">
+      <button class="nav-btn" onclick="switchScreen('explore')">
+        <div class="nav-icon-wrap"><svg viewBox="0 0 24 24" fill="none" stroke="var(--muted)" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg></div>
+        <span class="nav-lbl">Explorar</span>
+      </button>
+      <button class="nav-btn" onclick="switchScreen('camera')">
+        <div class="nav-icon-wrap"><svg viewBox="0 0 24 24" fill="none" stroke="var(--muted)" stroke-width="2"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg></div>
+        <span class="nav-lbl">Identificar</span>
+      </button>
+      <button class="nav-btn" onclick="switchScreen('logbook')">
+        <div class="nav-icon-wrap"><svg viewBox="0 0 24 24" fill="none" stroke="var(--muted)" stroke-width="2"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg></div>
+        <span class="nav-lbl">Bitácora</span>
+      </button>
+      <button class="nav-btn" onclick="switchScreen('profile')">
+        <div class="nav-icon-wrap"><svg viewBox="0 0 24 24" fill="none" stroke="var(--muted)" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg></div>
+        <span class="nav-lbl">Perfil</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- ===== SCREEN 3: CAMERA ===== -->
+  <div class="screen hidden" id="screen-camera">
+    <div class="status-bar" style="position:absolute;top:0;left:0;right:0;z-index:10;">
+      <span class="status-time" style="color:white">9:41</span>
+      <div class="status-icons"><span class="battery" style="color:white">87%</span></div>
+    </div>
+    <div class="camera-area">
+      <div class="camera-preview">
+        <img class="camera-fish-demo"
+          src="https://upload.wikimedia.org/wikipedia/commons/thumb/7/72/Pterois_volitans_Manado-e.jpg/320px-Pterois_volitans_Manado-e.jpg"
+          onerror="this.style.fontSize='80px';this.style.display='flex';this.textContent='🦁'"
+          alt="demo fish"/>
+      </div>
+      <div class="camera-overlay"></div>
+      <div class="camera-corners">
+        <div class="cam-frame">
+          <div class="cam-c tl"></div><div class="cam-c tr"></div>
+          <div class="cam-c bl"></div><div class="cam-c br"></div>
+          <div class="cam-scan-line"></div>
+        </div>
+      </div>
+      <div class="cam-status">
+        <div class="cam-status-text">Analizando especie</div>
+        <div class="cam-ai-dots">
+          <div class="cam-dot"></div><div class="cam-dot"></div><div class="cam-dot"></div>
+        </div>
+      </div>
+      <!-- Home btn -->
+      <div style="position:absolute;top:58px;left:16px;z-index:10;">
+        <div class="home-btn-float" onclick="switchScreen('explore')">
+          <svg viewBox="0 0 24 24"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+          <span>Menú Principal</span>
+        </div>
+      </div>
+      <!-- Flash & zoom -->
+      <div style="position:absolute;top:58px;right:16px;z-index:10;display:flex;gap:10px;">
+        <div class="icon-btn" style="background:rgba(0,0,0,0.5)" onclick="showToast('⚡ Flash activado')">
+          <svg viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2" style="width:18px;height:18px"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+        </div>
+        <div class="icon-btn" style="background:rgba(0,0,0,0.5)" onclick="showToast('🔭 Modo zoom')">
+          <svg viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2" style="width:18px;height:18px"><polyline points="15 3 21 3 21 9"/><polyline points="9 21 3 21 3 15"/><line x1="21" y1="3" x2="14" y2="10"/><line x1="3" y1="21" x2="10" y2="14"/></svg>
+        </div>
+      </div>
+    </div>
+    <div class="camera-controls">
+      <div class="cam-mode-row">
+        <span class="cam-mode">VIDEO</span>
+        <span class="cam-mode active">FOTO</span>
+        <span class="cam-mode">GALERÍA</span>
+      </div>
+      <div class="cam-main-row">
+        <div class="cam-gallery-btn" onclick="showToast('📸 Abriendo galería...')">
+          <svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>
+        </div>
+        <div class="cam-shutter" onclick="simulateCapture()">
+          <div class="cam-shutter-inner"></div>
+        </div>
+        <div class="cam-flip" onclick="showToast('🔄 Cámara invertida')">
+          <svg viewBox="0 0 24 24"><polyline points="1 4 1 10 7 10"/><path d="M3.51 15a9 9 0 1 0 .49-3.51"/></svg>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== SCREEN 4: LOGBOOK ===== -->
+  <div class="screen hidden" id="screen-logbook">
+    <div class="status-bar">
+      <span class="status-time">9:41</span>
+      <div class="status-icons"><span class="battery">87%</span></div>
+    </div>
+    <div class="scroll-area">
+      <div class="logbook-header">
+        <div class="home-btn" onclick="switchScreen('explore')">
+          <svg viewBox="0 0 24 24"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+          <span>Menú Principal</span>
+        </div>
+        <div class="logbook-top">
+          <div class="logbook-brand">BITÁ<span>CORA</span></div>
+          <button class="add-dive-btn" onclick="openModal()">
+            <svg viewBox="0 0 24 24"><path d="M12 5v14"/><path d="M5 12h14"/></svg>
+            Nueva inmersión
+          </button>
+        </div>
+        <div class="stats-bar">
+          <div class="stat-pill"><div class="stat-pill-val">12</div><div class="stat-pill-lbl">Inmersiones</div></div>
+          <div class="stat-pill"><div class="stat-pill-val">34</div><div class="stat-pill-lbl">Especies</div></div>
+          <div class="stat-pill"><div class="stat-pill-val">480m</div><div class="stat-pill-lbl">Prof. total</div></div>
+        </div>
+      </div>
+
+      <!-- Dive 1: Curaçao -->
+      <div class="dive-entry">
+        <div class="dive-entry-header">
+          <div class="dive-info">
+            <div class="dive-site">Saba Wreck</div>
+            <div class="dive-location">
+              <svg viewBox="0 0 24 24"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
+              Curaçao, Caribe
+            </div>
+            <div class="dive-meta">
+              <span class="dive-meta-item">
+                <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+                14 Feb 2026
+              </span>
+              <span class="dive-meta-item">⬇️ 18m</span>
+              <span class="dive-meta-item">⏱ 45min</span>
+              <span class="dive-meta-item">🌡 27°C</span>
+            </div>
+          </div>
+          <div class="dive-count">3 esp.</div>
+        </div>
+        <div class="dive-species">
+          <div class="species-row">
+            <div class="species-card" onclick="openFishDetail('barracuda')">
+              <img class="species-photo"
+                src="https://upload.wikimedia.org/wikipedia/commons/thumb/3/3b/Great_barracuda_bahamas.jpg/160px-Great_barracuda_bahamas.jpg"
+                onerror="this.style.fontSize='20px';this.textContent='🐟'"
+                alt="barracuda"/>
+              <div class="species-text">
+                <div class="species-name">Barracuda</div>
+                <div class="species-en">Great Barracuda</div>
+              </div>
+            </div>
+            <div class="species-card" onclick="openFishDetail('pufferfish')">
+              <img class="species-photo"
+                src="https://upload.wikimedia.org/wikipedia/commons/thumb/4/40/Diodon_holocanthus_1.jpg/160px-Diodon_holocanthus_1.jpg"
+                onerror="this.style.fontSize='20px';this.textContent='🐡'"
+                alt="pufferfish"/>
+              <div class="species-text">
+                <div class="species-name">Pez Globo</div>
+                <div class="species-en">Porcupinefish</div>
+              </div>
+            </div>
+            <div class="species-card" onclick="openFishDetail('moray')">
+              <img class="species-photo"
+                src="https://upload.wikimedia.org/wikipedia/commons/thumb/0/0b/Gymnothorax_javanicus_SI.jpg/160px-Gymnothorax_javanicus_SI.jpg"
+                onerror="this.style.fontSize='20px';this.textContent='🐍'"
+                alt="moray"/>
+              <div class="species-text">
+                <div class="species-name">Morena Verde</div>
+                <div class="species-en">Green Moray</div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="dive-notes">🤿 Visibilidad excelente, ~25m. La morena salió de su madriguera a las 11m de profundidad. El pez globo estaba durmiendo bajo un coral.</div>
+      </div>
+
+      <!-- Dive 2: Bonaire -->
+      <div class="dive-entry">
+        <div class="dive-entry-header">
+          <div class="dive-info">
+            <div class="dive-site">Salt Pier</div>
+            <div class="dive-location">
+              <svg viewBox="0 0 24 24"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
+              Bonaire, Caribe
+            </div>
+            <div class="dive-meta">
+              <span class="dive-meta-item"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>10 Feb 2026</span>
+              <span class="dive-meta-item">⬇️ 12m</span>
+              <span class="dive-meta-item">⏱ 60min</span>
+              <span class="dive-meta-item">🌡 28°C</span>
+            </div>
+          </div>
+          <div class="dive-count">4 esp.</div>
+        </div>
+        <div class="dive-species">
+          <div class="species-row">
+            <div class="species-card" onclick="openFishDetail('turtle')">
+              <img class="species-photo"
+                src="https://upload.wikimedia.org/wikipedia/commons/thumb/4/4f/Chelonia_mydas_is_going_for_the_air.jpg/160px-Chelonia_mydas_is_going_for_the_air.jpg"
+                onerror="this.style.fontSize='20px';this.textContent='🐢'"
+                alt="turtle"/>
+              <div class="species-text">
+                <div class="species-name">Tortuga Verde</div>
+                <div class="species-en">Green Sea Turtle</div>
+              </div>
+            </div>
+            <div class="species-card" onclick="openFishDetail('lionfish')">
+              <img class="species-photo"
+                src="https://upload.wikimedia.org/wikipedia/commons/thumb/7/72/Pterois_volitans_Manado-e.jpg/160px-Pterois_volitans_Manado-e.jpg"
+                onerror="this.style.fontSize='20px';this.textContent='🦁'"
+                alt="lionfish"/>
+              <div class="species-text">
+                <div class="species-name">Pez León</div>
+                <div class="species-en">Lionfish</div>
+              </div>
+            </div>
+            <div class="species-card" onclick="openFishDetail('angelfish')">
+              <img class="species-photo"
+                src="https://upload.wikimedia.org/wikipedia/commons/thumb/b/b1/Pomacanthus_imperator_facing_right.jpg/160px-Pomacanthus_imperator_facing_right.jpg"
+                onerror="this.style.fontSize='20px';this.textContent='🐠'"
+                alt="angelfish"/>
+              <div class="species-text">
+                <div class="species-name">Pez Ángel</div>
+                <div class="species-en">Emperor Angelfish</div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="dive-notes">🌊 Marea perfecta, sin corriente. La tortuga estuvo muy cerca, increíble experiencia.</div>
+      </div>
+
+      <!-- Dive 3: Mar Rojo -->
+      <div class="dive-entry">
+        <div class="dive-entry-header">
+          <div class="dive-info">
+            <div class="dive-site">Ras Mohammed</div>
+            <div class="dive-location">
+              <svg viewBox="0 0 24 24"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
+              Sharm El-Sheikh, Mar Rojo
+            </div>
+            <div class="dive-meta">
+              <span class="dive-meta-item"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>3 Ene 2026</span>
+              <span class="dive-meta-item">⬇️ 24m</span>
+              <span class="dive-meta-item">⏱ 50min</span>
+              <span class="dive-meta-item">🌡 22°C</span>
+            </div>
+          </div>
+          <div class="dive-count">6 esp.</div>
+        </div>
+        <div class="dive-species">
+          <div class="species-row">
+            <div class="species-card" onclick="openFishDetail('clownfish')">
+              <img class="species-photo"
+                src="https://upload.wikimedia.org/wikipedia/commons/thumb/a/ad/Clown_fish_in_large_anemone.jpg/160px-Clown_fish_in_large_anemone.jpg"
+                onerror="this.style.fontSize='20px';this.textContent='🤡'"
+                alt="clownfish"/>
+              <div class="species-text">
+                <div class="species-name">Pez Payaso</div>
+                <div class="species-en">Clownfish</div>
+              </div>
+            </div>
+            <div class="species-card" onclick="openFishDetail('lionfish')">
+              <img class="species-photo"
+                src="https://upload.wikimedia.org/wikipedia/commons/thumb/7/72/Pterois_volitans_Manado-e.jpg/160px-Pterois_volitans_Manado-e.jpg"
+                onerror="this.style.fontSize='20px';this.textContent='🦁'"
+                alt="lionfish"/>
+              <div class="species-text">
+                <div class="species-name">Pez León</div>
+                <div class="species-en">Lionfish</div>
+              </div>
+            </div>
+            <div class="species-card" onclick="openFishDetail('shark')">
+              <img class="species-photo"
+                src="https://upload.wikimedia.org/wikipedia/commons/thumb/5/56/White_shark.jpg/160px-White_shark.jpg"
+                onerror="this.style.fontSize='20px';this.textContent='🦈'"
+                alt="shark"/>
+              <div class="species-text">
+                <div class="species-name">Tiburón Punta Blanca</div>
+                <div class="species-en">Whitetip Reef Shark</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="pb"></div>
+    </div>
+    <div class="bottom-nav">
+      <button class="nav-btn" onclick="switchScreen('explore')"><div class="nav-icon-wrap"><svg viewBox="0 0 24 24" fill="none" stroke="var(--muted)" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg></div><span class="nav-lbl">Explorar</span></button>
+      <button class="nav-btn" onclick="switchScreen('camera')"><div class="nav-icon-wrap"><svg viewBox="0 0 24 24" fill="none" stroke="var(--muted)" stroke-width="2"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg></div><span class="nav-lbl">Identificar</span></button>
+      <button class="nav-btn active" onclick="switchScreen('logbook')"><div class="nav-icon-wrap"><svg viewBox="0 0 24 24" fill="none" stroke="var(--cyan)" stroke-width="2"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg></div><span class="nav-lbl">Bitácora</span></button>
+      <button class="nav-btn" onclick="switchScreen('profile')"><div class="nav-icon-wrap"><svg viewBox="0 0 24 24" fill="none" stroke="var(--muted)" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg></div><span class="nav-lbl">Perfil</span></button>
+    </div>
+  </div>
+
+  <!-- ===== SCREEN 5: PROFILE ===== -->
+  <div class="screen hidden" id="screen-profile">
+    <div class="status-bar" style="position:absolute;top:0;left:0;right:0;z-index:10;">
+      <span class="status-time" style="color:white">9:41</span>
+      <div class="status-icons"><span class="battery" style="color:white">87%</span></div>
+    </div>
+    <div class="profile-hero">
+      <div class="profile-bg-pattern"></div>
+      <div class="profile-edit-btn" onclick="showToast('Editando perfil...')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
+      </div>
+      <div class="home-btn-float" onclick="switchScreen('explore')" style="top:58px;left:16px;">
+        <svg viewBox="0 0 24 24"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+        <span>Menú Principal</span>
+      </div>
+      <div class="profile-avatar">🤿</div>
+      <div class="profile-name">CARLOS DÍAZ</div>
+      <div class="profile-level">⭐ BUCEADOR AVANZADO · PADI OW</div>
+    </div>
+    <div class="scroll-area">
+      <div class="profile-body">
+        <div>
+          <div class="section-title" style="margin-bottom:12px">Logros</div>
+          <div class="achievements-grid">
+            <div class="achievement earned"><div class="ach-icon">🦈</div><div class="ach-name">Primer Tiburón</div></div>
+            <div class="achievement earned"><div class="ach-icon">🐢</div><div class="ach-name">Amigo Tortuga</div></div>
+            <div class="achievement earned"><div class="ach-icon">🌊</div><div class="ach-name">10 Inmersiones</div></div>
+            <div class="achievement"><div class="ach-icon">🔴</div><div class="ach-name">Mar Rojo</div></div>
+            <div class="achievement"><div class="ach-icon">🐙</div><div class="ach-name">Rey Pulpo</div></div>
+            <div class="achievement"><div class="ach-icon">🏆</div><div class="ach-name">50 Especies</div></div>
+            <div class="achievement earned"><div class="ach-icon">📸</div><div class="ach-name">Fotógrafo</div></div>
+            <div class="achievement"><div class="ach-icon">🌏</div><div class="ach-name">5 Regiones</div></div>
+          </div>
+        </div>
+
+        <div>
+          <div class="section-title" style="margin-bottom:8px">Cuenta</div>
+          <div class="profile-menu">
+            <div class="menu-item" onclick="showToast('📋 Mis especies favoritas')">
+              <div class="menu-icon" style="background:rgba(0,229,255,0.1)"><svg viewBox="0 0 24 24" fill="none" stroke="var(--cyan)" stroke-width="2"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg></div>
+              <div><div class="menu-label">Favoritos</div><div class="menu-sublabel">18 especies guardadas</div></div>
+              <div class="menu-arrow"><svg viewBox="0 0 24 24" fill="none" stroke="var(--muted)" stroke-width="2"><polyline points="9 18 15 12 9 6"/></svg></div>
+            </div>
+            <div class="menu-item" onclick="showToast('📤 Exportando bitácora a PDF...')">
+              <div class="menu-icon" style="background:rgba(255,107,53,0.1)"><svg viewBox="0 0 24 24" fill="none" stroke="var(--coral)" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg></div>
+              <div><div class="menu-label">Exportar Bitácora</div><div class="menu-sublabel">PDF o compartir</div></div>
+              <div class="menu-arrow"><svg viewBox="0 0 24 24" fill="none" stroke="var(--muted)" stroke-width="2"><polyline points="9 18 15 12 9 6"/></svg></div>
+            </div>
+            <div class="menu-item" onclick="showToast('🌍 Idioma: Español')">
+              <div class="menu-icon" style="background:rgba(244,197,66,0.1)"><svg viewBox="0 0 24 24" fill="none" stroke="var(--gold)" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg></div>
+              <div><div class="menu-label">Idioma</div><div class="menu-sublabel">Español / English</div></div>
+              <div class="menu-arrow"><svg viewBox="0 0 24 24" fill="none" stroke="var(--muted)" stroke-width="2"><polyline points="9 18 15 12 9 6"/></svg></div>
+            </div>
+            <div class="menu-item" onclick="showToast('⚙️ Configuración general')">
+              <div class="menu-icon" style="background:rgba(255,255,255,0.05)"><svg viewBox="0 0 24 24" fill="none" stroke="var(--muted)" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></div>
+              <div><div class="menu-label">Configuración</div></div>
+              <div class="menu-arrow"><svg viewBox="0 0 24 24" fill="none" stroke="var(--muted)" stroke-width="2"><polyline points="9 18 15 12 9 6"/></svg></div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="pb"></div>
+    </div>
+    <div class="bottom-nav">
+      <button class="nav-btn" onclick="switchScreen('explore')"><div class="nav-icon-wrap"><svg viewBox="0 0 24 24" fill="none" stroke="var(--muted)" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg></div><span class="nav-lbl">Explorar</span></button>
+      <button class="nav-btn" onclick="switchScreen('camera')"><div class="nav-icon-wrap"><svg viewBox="0 0 24 24" fill="none" stroke="var(--muted)" stroke-width="2"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg></div><span class="nav-lbl">Identificar</span></button>
+      <button class="nav-btn" onclick="switchScreen('logbook')"><div class="nav-icon-wrap"><svg viewBox="0 0 24 24" fill="none" stroke="var(--muted)" stroke-width="2"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg></div><span class="nav-lbl">Bitácora</span></button>
+      <button class="nav-btn active" onclick="switchScreen('profile')"><div class="nav-icon-wrap"><svg viewBox="0 0 24 24" fill="none" stroke="var(--cyan)" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg></div><span class="nav-lbl">Perfil</span></button>
+    </div>
+  </div>
+
+</div><!-- /phone-shell -->
+</div><!-- /outer -->
+
+<script>
+// ===== DATA =====
+const FISH = {
+  lionfish: {
+    es: 'Pez León', en: 'Lionfish', sci: 'Pterois volitans',
+    img: 'https://upload.wikimedia.org/wikipedia/commons/thumb/7/72/Pterois_volitans_Manado-e.jpg/640px-Pterois_volitans_Manado-e.jpg',
+    thumb: 'https://upload.wikimedia.org/wikipedia/commons/thumb/7/72/Pterois_volitans_Manado-e.jpg/160px-Pterois_volitans_Manado-e.jpg',
+    regions: ['🔴 Mar Rojo','🏝️ Oceanía','🌊 Caribe'], family:'Scorpaenidae',
+    depth:'1–300m', size:'38cm', life:'15 años', danger:'⚠️ Venenoso',
+    desc:'Especie invasora de gran impacto ecológico. Sus aletas dorsales contienen espinas venenosas de neurotoxina. No ataca a humanos pero puede causar heridas muy dolorosas si se toca. Es un depredador voraz de arrecifes de coral reconocible por sus franjas rojizas, blancas y marrones.',
+    region: 'redSea', seen: false, fav: false
+  },
+  barracuda: {
+    es:'Barracuda', en:'Great Barracuda', sci:'Sphyraena barracuda',
+    img:'https://upload.wikimedia.org/wikipedia/commons/thumb/3/3b/Great_barracuda_bahamas.jpg/640px-Great_barracuda_bahamas.jpg',
+    thumb:'https://upload.wikimedia.org/wikipedia/commons/thumb/3/3b/Great_barracuda_bahamas.jpg/160px-Great_barracuda_bahamas.jpg',
+    regions:['🌊 Caribe','🌏 Indo-Pacífico'], family:'Sphyraenidae',
+    depth:'0–100m', size:'1.8m', life:'14 años', danger:'🔸 Precaución',
+    desc:'La gran barracuda es uno de los depredadores más rápidos del mar, alcanzando hasta 43 km/h. Curiosa por naturaleza, sigue a los buceadores por los destellos metálicos. Generalmente no es agresiva salvo que se sienta amenazada.',
+    region:'caribbean', seen:true, fav:true
+  },
+  pufferfish: {
+    es:'Pez Globo', en:'Porcupinefish', sci:'Diodon hystrix',
+    img:'https://upload.wikimedia.org/wikipedia/commons/thumb/4/40/Diodon_holocanthus_1.jpg/640px-Diodon_holocanthus_1.jpg',
+    thumb:'https://upload.wikimedia.org/wikipedia/commons/thumb/4/40/Diodon_holocanthus_1.jpg/160px-Diodon_holocanthus_1.jpg',
+    regions:['🌊 Caribe','🌏 Indo-Pacífico','🔴 Mar Rojo'], family:'Diodontidae',
+    depth:'1–50m', size:'91cm', life:'10 años', danger:'☠️ Tóxico',
+    desc:'Cuando se siente amenazado, infla su cuerpo esférico erizando cientos de espinas. Contiene tetrodotoxina, una de las toxinas más potentes del océano. A pesar de su aspecto adorable, es altamente venenoso si se ingiere.',
+    region:'caribbean', seen:true, fav:false
+  },
+  moray: {
+    es:'Morena Verde', en:'Green Moray', sci:'Gymnothorax funebris',
+    img:'https://upload.wikimedia.org/wikipedia/commons/thumb/0/0b/Gymnothorax_javanicus_SI.jpg/640px-Gymnothorax_javanicus_SI.jpg',
+    thumb:'https://upload.wikimedia.org/wikipedia/commons/thumb/0/0b/Gymnothorax_javanicus_SI.jpg/160px-Gymnothorax_javanicus_SI.jpg',
+    regions:['🌊 Caribe'], family:'Muraenidae',
+    depth:'1–30m', size:'2.5m', life:'30 años', danger:'🔸 Precaución',
+    desc:'La morena verde es en realidad marrón, pero su moco amarillo sobre la piel azulada crea el efecto verde. Abre y cierra la boca constantemente para respirar, no por agresividad. Se esconde en grietas de coral esperando a sus presas nocturnas.',
+    region:'caribbean', seen:true, fav:false
+  },
+  clownfish: {
+    es:'Pez Payaso', en:'Clownfish', sci:'Amphiprion ocellaris',
+    img:'https://upload.wikimedia.org/wikipedia/commons/thumb/a/ad/Clown_fish_in_large_anemone.jpg/640px-Clown_fish_in_large_anemone.jpg',
+    thumb:'https://upload.wikimedia.org/wikipedia/commons/thumb/a/ad/Clown_fish_in_large_anemone.jpg/160px-Clown_fish_in_large_anemone.jpg',
+    regions:['🔴 Mar Rojo','🌏 Oceanía'], family:'Pomacentridae',
+    depth:'1–15m', size:'11cm', life:'6 años', danger:'✅ Sin peligro',
+    desc:'Famoso por la película de animación, el pez payaso vive en simbiosis con las anémonas. Todos nacen machos; el más dominante cambia de sexo para reproducirse. Inmune a las células urticantes de la anémona gracias a una capa de mucosa protectora.',
+    region:'redSea', seen:true, fav:true
+  },
+  shark: {
+    es:'Tiburón Punta Blanca', en:'Whitetip Reef Shark', sci:'Triaenodon obesus',
+    img:'https://upload.wikimedia.org/wikipedia/commons/thumb/5/56/White_shark.jpg/640px-White_shark.jpg',
+    thumb:'https://upload.wikimedia.org/wikipedia/commons/thumb/5/56/White_shark.jpg/160px-White_shark.jpg',
+    regions:['🔴 Mar Rojo','🌏 Indo-Pacífico','🌏 Oceanía'], family:'Carcharhinidae',
+    depth:'1–300m', size:'2.1m', life:'25 años', danger:'🔸 Precaución',
+    desc:'El tiburón punta blanca de arrecife es uno de los más comunes en aguas tropicales. Tiene tips blancos característicos en sus aletas. Mayormente activo de noche, durante el día descansa en cuevas del arrecife. Tímido ante los buceadores.',
+    region:'redSea', seen:false, fav:false
+  },
+  turtle: {
+    es:'Tortuga Verde', en:'Green Sea Turtle', sci:'Chelonia mydas',
+    img:'https://upload.wikimedia.org/wikipedia/commons/thumb/4/4f/Chelonia_mydas_is_going_for_the_air.jpg/640px-Chelonia_mydas_is_going_for_the_air.jpg',
+    thumb:'https://upload.wikimedia.org/wikipedia/commons/thumb/4/4f/Chelonia_mydas_is_going_for_the_air.jpg/160px-Chelonia_mydas_is_going_for_the_air.jpg',
+    regions:['🌊 Caribe','🔴 Mar Rojo','🌏 Oceanía'], family:'Cheloniidae',
+    depth:'0–40m', size:'1.5m', life:'80 años', danger:'✅ Sin peligro',
+    desc:'La tortuga verde es una de las tortugas marinas más grandes del mundo. Su nombre viene del color verdoso de su grasa, no de su caparazón. Es herbívora y se alimenta de pastos marinos y algas. Especie en peligro de extinción, protegida internacionalmente.',
+    region:'caribbean', seen:true, fav:true
+  },
+  angelfish: {
+    es:'Pez Ángel Emperador', en:'Emperor Angelfish', sci:'Pomacanthus imperator',
+    img:'https://upload.wikimedia.org/wikipedia/commons/thumb/b/b1/Pomacanthus_imperator_facing_right.jpg/640px-Pomacanthus_imperator_facing_right.jpg',
+    thumb:'https://upload.wikimedia.org/wikipedia/commons/thumb/b/b1/Pomacanthus_imperator_facing_right.jpg/160px-Pomacanthus_imperator_facing_right.jpg',
+    regions:['🔴 Mar Rojo','🌏 Indo-Pacífico','🌏 Oceanía'], family:'Pomacanthidae',
+    depth:'1–100m', size:'40cm', life:'15 años', danger:'✅ Sin peligro',
+    desc:'Considerado uno de los peces más bellos del océano. Los adultos lucen líneas horizontales azules y amarillas brillantes, mientras los juveniles tienen un patrón completamente diferente. Territorial y curioso, es común en los arrecifes de coral del Indo-Pacífico.',
+    region:'redSea', seen:false, fav:false
+  }
+};
+
+// ===== BUBBLES =====
+const bc = document.getElementById('bubbles');
+for(let i=0;i<20;i++){
+  const b=document.createElement('div'); b.className='bubble';
+  const s=Math.random()*8+4;
+  b.style.cssText=`width:${s}px;height:${s}px;left:${Math.random()*100}%;animation-duration:${Math.random()*15+10}s;animation-delay:${Math.random()*10}s;`;
+  bc.appendChild(b);
+}
+
+// ===== SCREEN SWITCHING =====
+let currentScreen = 'explore';
+function switchScreen(name) {
+  document.querySelectorAll('.screen').forEach(s => {
+    s.classList.add('hidden'); s.classList.remove('slide-left');
+  });
+  const el = document.getElementById('screen-'+name);
+  el.classList.remove('hidden','slide-left');
+  currentScreen = name;
+}
+
+// ===== FISH GRID =====
+function renderGrid(filter='all', search='') {
+  const grid = document.getElementById('fish-grid');
+  grid.innerHTML = '';
+  Object.entries(FISH).forEach(([key,f]) => {
+    const matchRegion = filter==='all' || f.region===filter;
+    const matchSearch = !search || f.es.toLowerCase().includes(search.toLowerCase()) || f.en.toLowerCase().includes(search.toLowerCase());
+    if(!matchRegion||!matchSearch) return;
+    grid.innerHTML += `
+    <div class="fish-card" onclick="openFishDetail('${key}')">
+      <img class="fish-card-img" src="${f.thumb}" alt="${f.es}" onerror="this.style.background='var(--mid)';this.style.fontSize='36px';this.style.display='flex';this.style.alignItems='center';this.style.justifyContent='center'"/>
+      ${f.seen?`<div class="seen-mark"><svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg></div>`:''}
+      ${f.danger.includes('Venenoso')||f.danger.includes('Tóxico')?`<div class="danger-badge">⚠️</div>`:''}
+      <div class="fish-card-body">
+        <div class="fish-card-name">${f.es}</div>
+        <div class="fish-card-sci">${f.sci}</div>
+        <div class="fish-card-footer">
+          <div class="region-badge">${f.regions[0]}</div>
+          <button class="fav-btn ${f.fav?'on':'off'}" onclick="event.stopPropagation();toggleCardFav('${key}',this)">
+            <svg viewBox="0 0 24 24" ${f.fav?'fill="var(--gold)" stroke="none"':'fill="none" stroke="var(--muted)" stroke-width="2"'}><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+          </button>
+        </div>
+      </div>
+    </div>`;
+  });
+}
+
+function toggleCardFav(key,btn){
+  FISH[key].fav = !FISH[key].fav;
+  btn.className = `fav-btn ${FISH[key].fav?'on':'off'}`;
+  const favAttr = FISH[key].fav ? 'fill="var(--gold)" stroke="none"' : 'fill="none" stroke="var(--muted)" stroke-width="2"';
+  btn.innerHTML = '<svg viewBox="0 0 24 24" ' + favAttr + '><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>';
+  showToast(FISH[key].fav?`⭐ ${FISH[key].es} guardado en favoritos`:`💔 Removido de favoritos`);
+}
+
+let currentRegion='all', currentSearch='';
+function filterRegion(el,region) {
+  document.querySelectorAll('.region-chip').forEach(c=>{c.className='region-chip off';});
+  el.className='region-chip on'; currentRegion=region;
+  renderGrid(currentRegion, currentSearch);
+}
+function filterSearch(v){currentSearch=v;renderGrid(currentRegion,v);}
+
+renderGrid();
+
+// ===== DETAIL SCREEN =====
+function openFishDetail(key) {
+  const f = FISH[key];
+  document.getElementById('detail-img').src = f.img;
+  document.getElementById('detail-es').textContent = f.es.toUpperCase();
+  document.getElementById('detail-en').textContent = f.en;
+  document.getElementById('detail-sci').textContent = f.sci;
+
+  document.getElementById('detail-tags').innerHTML =
+    f.regions.map(r=>`<span class="tag region">${r}</span>`).join('') +
+    `<span class="tag family">${f.family}</span>` +
+    `<span class="tag depth">⬇️ ${f.depth}</span>` +
+    `<span class="tag danger">${f.danger}</span>`;
+
+  document.getElementById('detail-stats').innerHTML = `
+    <div class="stat-box"><div class="stat-icon">📏</div><div class="stat-val">${f.size}</div><div class="stat-lbl">Tamaño</div></div>
+    <div class="stat-box"><div class="stat-icon">⏳</div><div class="stat-val">${f.life}</div><div class="stat-lbl">Vida</div></div>
+    <div class="stat-box"><div class="stat-icon">⬇️</div><div class="stat-val">${f.depth.split('–')[1]||f.depth}</div><div class="stat-lbl">Prof. máx.</div></div>
+    <div class="stat-box"><div class="stat-icon">🌡</div><div class="stat-val">24°C</div><div class="stat-lbl">Hábitat</div></div>
+  `;
+  document.getElementById('detail-desc').textContent = f.desc;
+  document.getElementById('detail-range').innerHTML = f.regions.map(r=>`<span class="tag region">${r}</span>`).join('');
+
+  const cta = document.getElementById('detail-cta');
+  if(f.seen){
+    cta.innerHTML=`<svg viewBox="0 0 24 24" fill="white"><polyline points="20 6 9 17 4 12"/></svg> En tu bitácora`;
+    cta.style.background='var(--success)';
+  } else {
+    cta.innerHTML=`<svg viewBox="0 0 24 24" fill="var(--deep)"><path d="M12 5v14"/><path d="M5 12h14"/></svg> Añadir a Bitácora`;
+    cta.style.background='var(--cyan)';
+  }
+
+  const favIcon = document.getElementById('fav-icon');
+  if(f.fav){favIcon.setAttribute('fill','var(--gold)');favIcon.removeAttribute('stroke');}
+  else{favIcon.setAttribute('fill','none');favIcon.setAttribute('stroke','var(--gold)');}
+
+  window._currentDetail = key;
+  switchScreen('detail');
+}
+
+function addToLogbook(){
+  const key = window._currentDetail;
+  if(!key) return;
+  FISH[key].seen = true;
+  const cta = document.getElementById('detail-cta');
+  cta.innerHTML=`<svg viewBox="0 0 24 24" fill="white"><polyline points="20 6 9 17 4 12"/></svg> En tu bitácora`;
+  cta.style.background='var(--success)';
+  showToast(`✅ ${FISH[key].es} añadido a tu bitácora`);
+  renderGrid(currentRegion,currentSearch);
+}
+
+function toggleFav(){
+  const key=window._currentDetail; if(!key) return;
+  FISH[key].fav=!FISH[key].fav;
+  const favIcon=document.getElementById('fav-icon');
+  if(FISH[key].fav){favIcon.setAttribute('fill','var(--gold)');favIcon.removeAttribute('stroke');}
+  else{favIcon.setAttribute('fill','none');favIcon.setAttribute('stroke','var(--gold)');}
+  showToast(FISH[key].fav?`⭐ ${FISH[key].es} en favoritos`:`💔 Removido de favoritos`);
+}
+
+// ===== CAMERA SIMULATE =====
+function simulateCapture(){
+  const phone=document.querySelector('.phone-shell');
+  phone.style.boxShadow='0 0 0 10px rgba(0,0,0,0.7), 0 0 0 12px white, 0 0 80px rgba(255,255,255,0.4)';
+  setTimeout(()=>{
+    phone.style.boxShadow='0 0 0 10px rgba(0,0,0,0.7), 0 0 80px rgba(0,229,255,0.06), 0 50px 100px rgba(0,0,0,0.8)';
+    showToast('🐠 ¡Pez León identificado! 98% confianza');
+    setTimeout(()=>openFishDetail('lionfish'),1200);
+  },300);
+}
+
+// ===== TOAST =====
+let toastTimer;
+function showToast(msg){
+  const t=document.getElementById('toast');
+  const icon=msg.match(/^[^\s]+/)?.[0]||'ℹ️';
+  document.getElementById('toast-text').textContent=msg;
+  t.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer=setTimeout(()=>t.classList.remove('show'),3000);
+}
+
+// ===== MODAL =====
+function openModal(){
+  document.getElementById('modal-add-dive').classList.add('show');
+}
+function closeModal(){
+  document.getElementById('modal-add-dive').classList.remove('show');
+  showToast('🤿 ¡Inmersión registrada exitosamente!');
+}
+document.getElementById('modal-add-dive').addEventListener('click',function(e){
+  if(e.target===this) this.classList.remove('show');
+});
+</script>
+</body>
+</html>
