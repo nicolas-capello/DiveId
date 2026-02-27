@@ -1,0 +1,1402 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Bubbles – Tu Guía de Vida Marina</title>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:ital,wght@0,400;0,600;0,700;0,800;1,400&family=Lato:wght@300;400;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg:        #e8f8fa;
+    --bg-card:   #ffffff;
+    --bg-soft:   #f0fbfc;
+    --teal-1:    #00c9d4;
+    --teal-2:    #0099b8;
+    --teal-3:    #00b89c;
+    --teal-dark: #006e8a;
+    --navy:      #1a3a4a;
+    --text:      #1a3a4a;
+    --text-mid:  #4a7080;
+    --text-muted:#7aa0ad;
+    --border:    rgba(0,153,184,0.18);
+    --shadow:    0 4px 24px rgba(0,153,184,0.10);
+    --shadow-lg: 0 8px 40px rgba(0,153,184,0.18);
+    --radius:    16px;
+    --radius-sm: 10px;
+  }
+
+  * { margin:0; padding:0; box-sizing:border-box; }
+
+  body {
+    font-family: 'Lato', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* subtle wave background */
+  body::after {
+    content:'';
+    position:fixed;
+    bottom:0; left:0; right:0;
+    height:220px;
+    background: linear-gradient(180deg, transparent 0%, rgba(0,185,156,0.06) 100%);
+    pointer-events:none;
+    z-index:0;
+  }
+
+  /* ── NAV ── */
+  nav {
+    position: fixed;
+    top:0; left:0; right:0;
+    z-index: 100;
+    background: rgba(255,255,255,0.92);
+    backdrop-filter: blur(16px);
+    border-bottom: 1px solid var(--border);
+    height: 68px;
+    padding: 0 2rem;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    box-shadow: 0 2px 12px rgba(0,153,184,0.07);
+  }
+
+  /* Logo */
+  .logo-wrap {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    text-decoration: none;
+  }
+
+  .logo-icon {
+    width: 44px;
+    height: 44px;
+    flex-shrink: 0;
+  }
+
+  .logo-text {
+    font-family: 'Nunito', sans-serif;
+    font-size: 1.55rem;
+    font-weight: 800;
+    background: linear-gradient(135deg, var(--teal-2), var(--teal-3));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    letter-spacing: -0.01em;
+  }
+
+  .nav-tabs {
+    display: flex;
+    gap: 0.35rem;
+  }
+
+  .nav-tab {
+    padding: 0.5rem 1.15rem;
+    border: none;
+    background: transparent;
+    color: var(--text-muted);
+    font-family: 'Lato', sans-serif;
+    font-size: 0.88rem;
+    font-weight: 700;
+    cursor: pointer;
+    border-radius: 30px;
+    transition: all 0.2s;
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+    letter-spacing: 0.01em;
+  }
+
+  .nav-tab:hover { color: var(--teal-2); background: rgba(0,185,212,0.08); }
+
+  .nav-tab.active {
+    color: white;
+    background: linear-gradient(135deg, var(--teal-1), var(--teal-2));
+    box-shadow: 0 3px 12px rgba(0,153,184,0.3);
+  }
+
+  /* ── SECTIONS ── */
+  .section {
+    display: none;
+    min-height: 100vh;
+    padding: 84px 1.5rem 3rem;
+    position: relative;
+    z-index: 1;
+  }
+  .section.active { display: block; }
+
+  /* ── SHARED ── */
+  .page-wrap { max-width: 720px; margin: 0 auto; }
+
+  .section-title {
+    font-family: 'Nunito', sans-serif;
+    font-size: clamp(1.7rem, 3.5vw, 2.4rem);
+    font-weight: 800;
+    color: var(--navy);
+    line-height: 1.15;
+  }
+
+  .section-title .accent {
+    background: linear-gradient(135deg, var(--teal-1), var(--teal-3));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+
+  .section-subtitle {
+    color: var(--text-mid);
+    font-size: 0.97rem;
+    line-height: 1.65;
+    margin-top: 0.5rem;
+  }
+
+  .card {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+  }
+
+  .btn-primary {
+    background: linear-gradient(135deg, var(--teal-1), var(--teal-2));
+    color: white;
+    border: none;
+    padding: 0.85rem 1.8rem;
+    border-radius: 30px;
+    font-family: 'Nunito', sans-serif;
+    font-size: 1rem;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.25s;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    box-shadow: 0 4px 16px rgba(0,153,184,0.25);
+  }
+
+  .btn-primary:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 28px rgba(0,153,184,0.38);
+  }
+
+  .btn-primary:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+    transform: none;
+    box-shadow: none;
+  }
+
+  @keyframes slideUp {
+    from { opacity:0; transform:translateY(16px); }
+    to   { opacity:1; transform:translateY(0); }
+  }
+
+  /* ══════════════════════════════
+     IDENTIFY
+  ══════════════════════════════ */
+  .identify-hero {
+    text-align: center;
+    padding: 2rem 0 1.5rem;
+  }
+
+  .upload-zone {
+    border: 2px dashed rgba(0,185,212,0.45);
+    border-radius: var(--radius);
+    padding: 2.8rem 2rem;
+    cursor: pointer;
+    transition: all 0.28s;
+    background: var(--bg-soft);
+    margin-top: 2rem;
+    position: relative;
+  }
+
+  .upload-zone:hover, .upload-zone.drag-over {
+    border-color: var(--teal-1);
+    background: rgba(0,201,212,0.06);
+    transform: translateY(-2px);
+    box-shadow: var(--shadow);
+  }
+
+  .upload-zone input { display:none; }
+
+  .upload-icon { font-size: 3rem; display:block; margin-bottom:0.8rem; }
+  .upload-text  { font-size: 1.05rem; color: var(--navy); font-weight:600; margin-bottom:0.35rem; }
+  .upload-hint  { font-size: 0.82rem; color: var(--text-muted); }
+
+  #preview-container { display:none; margin:1.5rem 0; }
+
+  #preview-img {
+    max-width: 100%;
+    max-height: 280px;
+    border-radius: var(--radius-sm);
+    object-fit: cover;
+    border: 2px solid var(--border);
+    box-shadow: var(--shadow);
+  }
+
+  /* Result card */
+  #result-card {
+    display: none;
+    padding: 1.8rem;
+    margin-top: 1.5rem;
+    animation: slideUp 0.35s ease;
+  }
+
+  .result-header {
+    display: flex;
+    align-items: flex-start;
+    gap: 1rem;
+    margin-bottom: 1.4rem;
+  }
+
+  .result-emoji { font-size: 3.2rem; flex-shrink:0; }
+
+  .result-name {
+    font-family: 'Nunito', sans-serif;
+    font-size: 1.65rem;
+    font-weight: 800;
+    color: var(--navy);
+    line-height: 1.1;
+  }
+
+  .result-scientific { font-style:italic; color:var(--text-muted); font-size:0.88rem; margin-top:0.2rem; }
+
+  .result-confidence {
+    display: inline-block;
+    background: rgba(0,201,212,0.12);
+    border: 1px solid rgba(0,201,212,0.35);
+    color: var(--teal-2);
+    padding: 0.2rem 0.75rem;
+    border-radius: 20px;
+    font-size: 0.78rem;
+    font-weight: 700;
+    margin-top: 0.4rem;
+  }
+
+  .result-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0.8rem;
+    margin-bottom: 1.2rem;
+  }
+
+  .result-field {
+    background: var(--bg-soft);
+    border-radius: var(--radius-sm);
+    padding: 0.75rem 1rem;
+    border: 1px solid var(--border);
+  }
+
+  .result-field-label {
+    font-size: 0.72rem;
+    color: var(--text-muted);
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    font-weight: 700;
+    margin-bottom: 0.3rem;
+  }
+
+  .result-field-value { font-size: 0.92rem; color: var(--text); font-weight:600; }
+
+  .result-description {
+    color: var(--text-mid);
+    line-height: 1.7;
+    font-size: 0.93rem;
+    border-top: 1px solid var(--border);
+    padding-top: 1rem;
+  }
+
+  .btn-save {
+    background: transparent;
+    border: 2px solid var(--teal-1);
+    color: var(--teal-2);
+    padding: 0.65rem 1.4rem;
+    border-radius: 30px;
+    font-family: 'Nunito', sans-serif;
+    font-weight: 700;
+    cursor: pointer;
+    margin-top: 1.1rem;
+    transition: all 0.2s;
+    font-size: 0.9rem;
+  }
+
+  .btn-save:hover {
+    background: var(--teal-1);
+    color: white;
+    transform: translateY(-1px);
+  }
+
+  /* Loading */
+  .loading { display:none; padding:2rem; text-align:center; }
+
+  .spinner {
+    width: 38px; height: 38px;
+    border: 3px solid rgba(0,185,212,0.2);
+    border-top-color: var(--teal-1);
+    border-radius: 50%;
+    animation: spin 0.8s linear infinite;
+    margin: 0 auto 1rem;
+  }
+
+  @keyframes spin { to { transform:rotate(360deg); } }
+
+  .loading p { color:var(--text-muted); font-size:0.9rem; }
+
+  /* ══════════════════════════════
+     LOGBOOK
+  ══════════════════════════════ */
+  .logbook-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin: 1.5rem 0 1.2rem;
+    flex-wrap: wrap;
+    gap: 1rem;
+  }
+
+  .stats-bar {
+    display: flex;
+    gap: 1rem;
+    margin-bottom: 1.5rem;
+    flex-wrap: wrap;
+  }
+
+  .stat-chip {
+    flex: 1;
+    min-width: 90px;
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    padding: 1rem 1.2rem;
+    text-align: center;
+    box-shadow: var(--shadow);
+  }
+
+  .stat-number {
+    font-family: 'Nunito', sans-serif;
+    font-size: 2rem;
+    font-weight: 800;
+    background: linear-gradient(135deg, var(--teal-1), var(--teal-3));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+
+  .stat-label {
+    font-size: 0.72rem;
+    color: var(--text-muted);
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    font-weight: 700;
+  }
+
+  /* Form */
+  .log-form {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 1.5rem;
+    margin-bottom: 1.5rem;
+    display: none;
+    box-shadow: var(--shadow);
+  }
+
+  .log-form.open { display:block; animation: slideUp 0.3s ease; }
+
+  .form-title {
+    font-family: 'Nunito', sans-serif;
+    font-size: 1.1rem;
+    font-weight: 800;
+    margin-bottom: 1.1rem;
+    color: var(--navy);
+  }
+
+  .form-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0.9rem;
+    margin-bottom: 0.9rem;
+  }
+
+  .form-group { display:flex; flex-direction:column; gap:0.35rem; }
+  .form-group.full { grid-column: 1 / -1; }
+
+  label {
+    font-size: 0.75rem;
+    color: var(--text-muted);
+    text-transform: uppercase;
+    letter-spacing: 0.07em;
+    font-weight: 700;
+  }
+
+  input, select, textarea {
+    background: var(--bg-soft);
+    border: 1.5px solid var(--border);
+    border-radius: var(--radius-sm);
+    color: var(--text);
+    padding: 0.65rem 0.9rem;
+    font-family: 'Lato', sans-serif;
+    font-size: 0.93rem;
+    transition: border-color 0.2s;
+    width: 100%;
+  }
+
+  input:focus, select:focus, textarea:focus {
+    outline: none;
+    border-color: var(--teal-1);
+    box-shadow: 0 0 0 3px rgba(0,201,212,0.1);
+  }
+
+  textarea { resize:vertical; min-height:70px; }
+
+  .form-actions {
+    display: flex;
+    gap: 0.7rem;
+    justify-content: flex-end;
+    margin-top: 0.8rem;
+  }
+
+  .btn-cancel {
+    background: transparent;
+    border: 1.5px solid var(--border);
+    color: var(--text-muted);
+    padding: 0.65rem 1.4rem;
+    border-radius: 30px;
+    cursor: pointer;
+    font-family: 'Nunito', sans-serif;
+    font-weight: 700;
+    font-size: 0.9rem;
+    transition: all 0.2s;
+  }
+
+  .btn-cancel:hover { border-color: var(--text-muted); color: var(--text); }
+
+  /* Entries */
+  .log-entries { display:flex; flex-direction:column; gap:0.9rem; }
+
+  .log-entry {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 1.1rem 1.3rem;
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    transition: all 0.2s;
+    animation: slideUp 0.3s ease;
+    box-shadow: var(--shadow);
+  }
+
+  .log-entry:hover {
+    border-color: rgba(0,201,212,0.4);
+    box-shadow: var(--shadow-lg);
+    transform: translateY(-1px);
+  }
+
+  .log-entry-emoji { font-size:2.2rem; flex-shrink:0; }
+
+  .log-entry-info { flex:1; }
+
+  .log-entry-name {
+    font-family: 'Nunito', sans-serif;
+    font-size: 1.05rem;
+    font-weight: 800;
+    color: var(--navy);
+    margin-bottom: 0.25rem;
+  }
+
+  .log-entry-meta {
+    font-size: 0.8rem;
+    color: var(--text-muted);
+    display: flex;
+    gap: 1rem;
+    flex-wrap: wrap;
+  }
+
+  .log-entry-notes {
+    font-size: 0.82rem;
+    color: var(--text-mid);
+    margin-top: 0.35rem;
+    font-style: italic;
+  }
+
+  .log-entry-delete {
+    background: none;
+    border: none;
+    color: rgba(220,80,80,0.3);
+    cursor: pointer;
+    font-size: 1.1rem;
+    padding: 0.3rem;
+    border-radius: 6px;
+    transition: all 0.2s;
+    flex-shrink:0;
+  }
+
+  .log-entry-delete:hover { color: #e05555; background: rgba(220,80,80,0.08); }
+
+  .empty-state {
+    text-align: center;
+    padding: 4rem 2rem;
+    color: var(--text-muted);
+  }
+
+  .empty-state-icon { font-size:4rem; opacity:0.35; display:block; margin-bottom:1rem; }
+
+  /* ══════════════════════════════
+     LEARN
+  ══════════════════════════════ */
+  .learn-header { text-align:center; margin-bottom:2rem; }
+
+  .learn-search {
+    max-width: 560px;
+    margin: 0 auto 1.5rem;
+    position: relative;
+  }
+
+  .learn-search input {
+    padding-left: 2.8rem;
+    font-size: 0.97rem;
+    height: 48px;
+    border-radius: 30px;
+    box-shadow: var(--shadow);
+  }
+
+  .search-icon {
+    position: absolute;
+    left: 1rem;
+    top: 50%;
+    transform: translateY(-50%);
+    color: var(--text-muted);
+    font-size: 1rem;
+    pointer-events: none;
+  }
+
+  .filter-tabs {
+    display: flex;
+    gap: 0.4rem;
+    justify-content: center;
+    margin-bottom: 2rem;
+    flex-wrap: wrap;
+  }
+
+  .filter-tab {
+    padding: 0.42rem 1rem;
+    border-radius: 20px;
+    border: 1.5px solid var(--border);
+    background: var(--bg-card);
+    color: var(--text-muted);
+    cursor: pointer;
+    font-family: 'Nunito', sans-serif;
+    font-size: 0.82rem;
+    font-weight: 700;
+    transition: all 0.2s;
+    box-shadow: var(--shadow);
+  }
+
+  .filter-tab:hover { color:var(--teal-2); border-color:var(--teal-1); }
+
+  .filter-tab.active {
+    background: linear-gradient(135deg, var(--teal-1), var(--teal-2));
+    border-color: transparent;
+    color: white;
+    box-shadow: 0 3px 12px rgba(0,153,184,0.28);
+  }
+
+  .species-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+    gap: 1.1rem;
+    max-width: 1000px;
+    margin: 0 auto;
+  }
+
+  .species-card {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 1.4rem;
+    cursor: pointer;
+    transition: all 0.25s;
+    animation: slideUp 0.3s ease;
+    box-shadow: var(--shadow);
+  }
+
+  .species-card:hover {
+    border-color: rgba(0,201,212,0.45);
+    transform: translateY(-4px);
+    box-shadow: var(--shadow-lg);
+  }
+
+  .species-card-emoji { font-size:2.6rem; margin-bottom:0.7rem; display:block; }
+
+  .species-card-name {
+    font-family: 'Nunito', sans-serif;
+    font-size: 1.1rem;
+    font-weight: 800;
+    color: var(--navy);
+    margin-bottom: 0.15rem;
+  }
+
+  .species-card-scientific {
+    font-size: 0.78rem;
+    color: var(--text-muted);
+    font-style: italic;
+    margin-bottom: 0.7rem;
+  }
+
+  .species-card-tags {
+    display: flex;
+    gap: 0.35rem;
+    flex-wrap: wrap;
+    margin-bottom: 0.7rem;
+  }
+
+  .tag {
+    font-size: 0.7rem;
+    padding: 0.18rem 0.6rem;
+    border-radius: 10px;
+    background: rgba(0,185,212,0.1);
+    color: var(--teal-2);
+    border: 1px solid rgba(0,185,212,0.25);
+    font-weight:700;
+  }
+
+  .species-card-desc {
+    font-size: 0.83rem;
+    color: var(--text-mid);
+    line-height: 1.6;
+    display: -webkit-box;
+    -webkit-line-clamp: 3;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+
+  /* Modal */
+  .modal-overlay {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(26,58,74,0.45);
+    backdrop-filter: blur(6px);
+    z-index: 200;
+    overflow-y: auto;
+    padding: 2rem 1rem;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .modal-overlay.open { display:flex; }
+
+  .modal {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: 24px;
+    max-width: 580px;
+    width: 100%;
+    padding: 2.2rem;
+    position: relative;
+    animation: slideUp 0.3s ease;
+    box-shadow: var(--shadow-lg);
+  }
+
+  .modal-close {
+    position: absolute;
+    top: 1rem; right: 1rem;
+    background: var(--bg-soft);
+    border: 1px solid var(--border);
+    color: var(--text-muted);
+    width: 34px; height: 34px;
+    border-radius: 50%;
+    cursor: pointer;
+    font-size: 1rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.2s;
+  }
+
+  .modal-close:hover { background: var(--border); color: var(--navy); }
+
+  .modal-emoji { font-size: 4.5rem; display:block; margin-bottom:0.8rem; }
+
+  .modal-name {
+    font-family: 'Nunito', sans-serif;
+    font-size: 1.9rem;
+    font-weight: 800;
+    color: var(--navy);
+    margin-bottom: 0.2rem;
+  }
+
+  .modal-scientific { font-style:italic; color:var(--text-muted); margin-bottom:1.2rem; }
+
+  .modal-section-title {
+    font-size: 0.72rem;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    color: var(--teal-2);
+    font-weight: 700;
+    margin: 1.1rem 0 0.45rem;
+  }
+
+  .modal-text { color:var(--text-mid); line-height:1.7; font-size:0.93rem; }
+
+  .modal-facts {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0.75rem;
+    margin-top: 0.5rem;
+  }
+
+  .modal-fact {
+    background: var(--bg-soft);
+    border-radius: var(--radius-sm);
+    padding: 0.75rem 1rem;
+    border: 1px solid var(--border);
+  }
+
+  .danger-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    padding: 0.3rem 0.85rem;
+    border-radius: 20px;
+    font-size: 0.8rem;
+    font-weight: 700;
+    margin-top: 0.2rem;
+  }
+
+  .danger-low    { background:rgba(0,185,156,0.12); color:#009e78; border:1px solid rgba(0,185,156,0.3); }
+  .danger-medium { background:rgba(255,180,0,0.12); color:#c98a00; border:1px solid rgba(255,180,0,0.3); }
+  .danger-high   { background:rgba(220,60,60,0.10); color:#c83535; border:1px solid rgba(220,60,60,0.25); }
+
+  /* Toast */
+  .toast {
+    position: fixed;
+    bottom: 2rem;
+    left: 50%;
+    transform: translateX(-50%) translateY(100px);
+    background: var(--navy);
+    color: white;
+    padding: 0.8rem 1.6rem;
+    border-radius: 30px;
+    font-size: 0.88rem;
+    font-weight: 600;
+    z-index: 300;
+    transition: transform 0.3s ease;
+    pointer-events: none;
+    box-shadow: 0 6px 24px rgba(0,0,0,0.18);
+  }
+
+  .toast.show { transform: translateX(-50%) translateY(0); }
+
+  /* Dots loader */
+  .dots span {
+    display: inline-block;
+    animation: blink 1.2s infinite;
+  }
+  .dots span:nth-child(2) { animation-delay:0.2s; }
+  .dots span:nth-child(3) { animation-delay:0.4s; }
+  @keyframes blink { 0%,100%{opacity:0.2} 50%{opacity:1} }
+
+  /* Responsive */
+  @media (max-width:600px) {
+    .form-grid { grid-template-columns:1fr; }
+    .result-grid { grid-template-columns:1fr; }
+    .modal-facts { grid-template-columns:1fr; }
+    nav { padding:0 1rem; }
+    .section { padding:78px 1rem 2rem; }
+    .nav-tab { padding:0.4rem 0.7rem; font-size:0.78rem; }
+    .logo-text { font-size:1.3rem; }
+  }
+</style>
+</head>
+<body>
+
+<!-- ── NAV ── -->
+<nav>
+  <div class="logo-wrap">
+    <!-- SVG logo: swirl of fish matching the Bubble logo style -->
+    <svg class="logo-icon" viewBox="0 0 120 120" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <linearGradient id="g1" x1="0%" y1="0%" x2="100%" y2="100%">
+          <stop offset="0%" stop-color="#00C9D4"/>
+          <stop offset="100%" stop-color="#0099B8"/>
+        </linearGradient>
+        <linearGradient id="g2" x1="0%" y1="0%" x2="100%" y2="100%">
+          <stop offset="0%" stop-color="#00B89C"/>
+          <stop offset="100%" stop-color="#00C9D4"/>
+        </linearGradient>
+      </defs>
+      <!-- Swirling fish cluster -->
+      <g transform="translate(60,60)">
+        <!-- 8 fish arranged in a circle, each rotated -->
+        <g transform="rotate(0)  translate(0,-34)"><ellipse cx="0" cy="0" rx="7" ry="4" fill="url(#g1)" opacity="0.95"/><polygon points="0,-4 -5,4 5,4" fill="url(#g2)" transform="translate(0,5)"/></g>
+        <g transform="rotate(45) translate(0,-34)"><ellipse cx="0" cy="0" rx="7" ry="4" fill="url(#g1)" opacity="0.88"/><polygon points="0,-4 -5,4 5,4" fill="url(#g2)" transform="translate(0,5)"/></g>
+        <g transform="rotate(90) translate(0,-34)"><ellipse cx="0" cy="0" rx="7" ry="4" fill="url(#g1)" opacity="0.80"/><polygon points="0,-4 -5,4 5,4" fill="url(#g2)" transform="translate(0,5)"/></g>
+        <g transform="rotate(135) translate(0,-34)"><ellipse cx="0" cy="0" rx="7" ry="4" fill="url(#g1)" opacity="0.72"/><polygon points="0,-4 -5,4 5,4" fill="url(#g2)" transform="translate(0,5)"/></g>
+        <g transform="rotate(180) translate(0,-34)"><ellipse cx="0" cy="0" rx="7" ry="4" fill="url(#g2)" opacity="0.88"/><polygon points="0,-4 -5,4 5,4" fill="url(#g1)" transform="translate(0,5)"/></g>
+        <g transform="rotate(225) translate(0,-34)"><ellipse cx="0" cy="0" rx="7" ry="4" fill="url(#g2)" opacity="0.80"/><polygon points="0,-4 -5,4 5,4" fill="url(#g1)" transform="translate(0,5)"/></g>
+        <g transform="rotate(270) translate(0,-34)"><ellipse cx="0" cy="0" rx="7" ry="4" fill="url(#g2)" opacity="0.72"/><polygon points="0,-4 -5,4 5,4" fill="url(#g1)" transform="translate(0,5)"/></g>
+        <g transform="rotate(315) translate(0,-34)"><ellipse cx="0" cy="0" rx="7" ry="4" fill="url(#g1)" opacity="0.65"/><polygon points="0,-4 -5,4 5,4" fill="url(#g2)" transform="translate(0,5)"/></g>
+        <!-- inner ring smaller fish -->
+        <g transform="rotate(22)  translate(0,-20)"><ellipse cx="0" cy="0" rx="5" ry="3" fill="url(#g2)" opacity="0.9"/><polygon points="0,-3 -3.5,3 3.5,3" fill="url(#g1)" transform="translate(0,3.5)"/></g>
+        <g transform="rotate(112) translate(0,-20)"><ellipse cx="0" cy="0" rx="5" ry="3" fill="url(#g1)" opacity="0.85"/><polygon points="0,-3 -3.5,3 3.5,3" fill="url(#g2)" transform="translate(0,3.5)"/></g>
+        <g transform="rotate(202) translate(0,-20)"><ellipse cx="0" cy="0" rx="5" ry="3" fill="url(#g2)" opacity="0.8"/><polygon points="0,-3 -3.5,3 3.5,3" fill="url(#g1)" transform="translate(0,3.5)"/></g>
+        <g transform="rotate(292) translate(0,-20)"><ellipse cx="0" cy="0" rx="5" ry="3" fill="url(#g1)" opacity="0.75"/><polygon points="0,-3 -3.5,3 3.5,3" fill="url(#g2)" transform="translate(0,3.5)"/></g>
+      </g>
+    </svg>
+    <span class="logo-text">bubbles</span>
+  </div>
+
+  <div class="nav-tabs">
+    <button class="nav-tab active" onclick="showSection('identify')">🔍 Identificar</button>
+    <button class="nav-tab" onclick="showSection('logbook')">📓 Bitácora</button>
+    <button class="nav-tab" onclick="showSection('learn')">📚 Aprender</button>
+  </div>
+</nav>
+
+<!-- ══════════════════════════════
+     IDENTIFY
+══════════════════════════════ -->
+<div id="identify" class="section active">
+  <div class="page-wrap">
+    <div class="identify-hero">
+      <h1 class="section-title">Identifica vida<br><span class="accent">marina al instante</span></h1>
+      <p class="section-subtitle">Sube una foto de cualquier pez, invertebrado o criatura del océano y nuestra IA te dirá todo sobre ella.</p>
+
+      <div class="upload-zone" id="upload-zone"
+           onclick="document.getElementById('file-input').click()"
+           ondragover="handleDragOver(event)"
+           ondrop="handleDrop(event)"
+           ondragleave="this.classList.remove('drag-over')">
+        <input type="file" id="file-input" accept="image/*" onchange="handleFileSelect(event)">
+        <span class="upload-icon">🌊</span>
+        <p class="upload-text">Arrastra una foto o haz clic para subir</p>
+        <p class="upload-hint">PNG, JPG, WEBP hasta 10MB</p>
+      </div>
+
+      <div id="preview-container">
+        <img id="preview-img" src="" alt="Preview">
+      </div>
+
+      <button class="btn-primary" id="identify-btn" onclick="identifySpecies()" disabled style="margin-top:1.3rem">
+        🐠 Identificar especie
+      </button>
+
+      <div class="loading" id="loading">
+        <div class="spinner"></div>
+        <p>Analizando imagen con IA <span class="dots"><span>.</span><span>.</span><span>.</span></span></p>
+      </div>
+
+      <div id="result-card" class="card">
+        <div class="result-header">
+          <span class="result-emoji" id="r-emoji">🐟</span>
+          <div>
+            <div class="result-name" id="r-name">—</div>
+            <div class="result-scientific" id="r-scientific">—</div>
+            <div class="result-confidence" id="r-confidence">—</div>
+          </div>
+        </div>
+        <div class="result-grid">
+          <div class="result-field">
+            <div class="result-field-label">Hábitat</div>
+            <div class="result-field-value" id="r-habitat">—</div>
+          </div>
+          <div class="result-field">
+            <div class="result-field-label">Profundidad</div>
+            <div class="result-field-value" id="r-depth">—</div>
+          </div>
+          <div class="result-field">
+            <div class="result-field-label">Tamaño típico</div>
+            <div class="result-field-value" id="r-size">—</div>
+          </div>
+          <div class="result-field">
+            <div class="result-field-label">Distribución</div>
+            <div class="result-field-value" id="r-region">—</div>
+          </div>
+        </div>
+        <p class="result-description" id="r-description">—</p>
+        <button class="btn-save" onclick="saveToLogbook()">＋ Guardar en bitácora</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════
+     LOGBOOK
+══════════════════════════════ -->
+<div id="logbook" class="section">
+  <div class="page-wrap">
+    <div class="logbook-header">
+      <div>
+        <h1 class="section-title" style="font-size:1.9rem">Mi Bitácora</h1>
+        <p class="section-subtitle">Registro de avistamientos y buceos</p>
+      </div>
+      <button class="btn-primary" onclick="toggleLogForm()">＋ Nuevo registro</button>
+    </div>
+
+    <div class="stats-bar">
+      <div class="stat-chip">
+        <div class="stat-number" id="stat-total">0</div>
+        <div class="stat-label">Avistamientos</div>
+      </div>
+      <div class="stat-chip">
+        <div class="stat-number" id="stat-species">0</div>
+        <div class="stat-label">Especies únicas</div>
+      </div>
+      <div class="stat-chip">
+        <div class="stat-number" id="stat-dives">0</div>
+        <div class="stat-label">Buceos</div>
+      </div>
+    </div>
+
+    <div class="log-form" id="log-form">
+      <div class="form-title">📝 Nuevo avistamiento</div>
+      <div class="form-grid">
+        <div class="form-group">
+          <label>Nombre del animal</label>
+          <input type="text" id="log-name" placeholder="Ej: Pez payaso">
+        </div>
+        <div class="form-group">
+          <label>Tipo</label>
+          <select id="log-type">
+            <option value="🐠 Pez">🐠 Pez</option>
+            <option value="🦑 Cefalópodo">🦑 Cefalópodo</option>
+            <option value="🐙 Molusco">🐙 Molusco</option>
+            <option value="🦈 Elasmobranquio">🦈 Elasmobranquio</option>
+            <option value="🐢 Reptil marino">🐢 Reptil marino</option>
+            <option value="🦐 Crustáceo">🦐 Crustáceo</option>
+            <option value="🪸 Coral">🪸 Coral</option>
+            <option value="🐋 Cetáceo">🐋 Cetáceo</option>
+            <option value="🌊 Otro">🌊 Otro</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Fecha</label>
+          <input type="date" id="log-date">
+        </div>
+        <div class="form-group">
+          <label>Ubicación</label>
+          <input type="text" id="log-location" placeholder="Ej: Mar Rojo, Egipto">
+        </div>
+        <div class="form-group">
+          <label>Profundidad (metros)</label>
+          <input type="number" id="log-depth" placeholder="Ej: 15">
+        </div>
+        <div class="form-group">
+          <label>Temperatura del agua (°C)</label>
+          <input type="number" id="log-temp" placeholder="Ej: 26">
+        </div>
+        <div class="form-group full">
+          <label>Notas</label>
+          <textarea id="log-notes" placeholder="Describe el avistamiento, comportamiento observado..."></textarea>
+        </div>
+      </div>
+      <div class="form-actions">
+        <button class="btn-cancel" onclick="toggleLogForm()">Cancelar</button>
+        <button class="btn-primary" onclick="saveLogEntry()">💾 Guardar</button>
+      </div>
+    </div>
+
+    <div class="log-entries" id="log-entries"></div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════
+     LEARN
+══════════════════════════════ -->
+<div id="learn" class="section">
+  <div class="learn-header">
+    <h1 class="section-title">Enciclopedia Marina</h1>
+    <p class="section-subtitle">Explora comportamientos, hábitats y datos fascinantes de la vida marina.</p>
+  </div>
+
+  <div class="learn-search">
+    <span class="search-icon">🔎</span>
+    <input type="text" id="search-input" placeholder="Buscar especie..." oninput="filterSpecies()">
+  </div>
+
+  <div class="filter-tabs">
+    <button class="filter-tab active" onclick="setFilter('all',this)">Todos</button>
+    <button class="filter-tab" onclick="setFilter('pez',this)">Peces</button>
+    <button class="filter-tab" onclick="setFilter('tiburon',this)">Tiburones y Rayas</button>
+    <button class="filter-tab" onclick="setFilter('cefalopodo',this)">Cefalópodos</button>
+    <button class="filter-tab" onclick="setFilter('tortuga',this)">Tortugas</button>
+    <button class="filter-tab" onclick="setFilter('coral',this)">Corales</button>
+  </div>
+
+  <div class="species-grid" id="species-grid"></div>
+</div>
+
+<!-- Modal -->
+<div class="modal-overlay" id="modal-overlay" onclick="closeModal(event)">
+  <div class="modal" id="modal-content">
+    <button class="modal-close" onclick="closeModalDirect()">✕</button>
+    <span class="modal-emoji" id="m-emoji"></span>
+    <div class="modal-name" id="m-name"></div>
+    <div class="modal-scientific" id="m-scientific"></div>
+    <div id="m-danger"></div>
+    <div class="modal-section-title">🌊 DESCRIPCIÓN</div>
+    <p class="modal-text" id="m-description"></p>
+    <div class="modal-section-title">🏠 HÁBITAT</div>
+    <p class="modal-text" id="m-habitat"></p>
+    <div class="modal-section-title">🍽️ ALIMENTACIÓN</div>
+    <p class="modal-text" id="m-diet"></p>
+    <div class="modal-section-title">💡 DATOS CURIOSOS</div>
+    <p class="modal-text" id="m-facts"></p>
+    <div class="modal-facts">
+      <div class="modal-fact"><div class="result-field-label">Tamaño</div><div id="m-size">—</div></div>
+      <div class="modal-fact"><div class="result-field-label">Profundidad</div><div id="m-depth">—</div></div>
+      <div class="modal-fact"><div class="result-field-label">Distribución</div><div id="m-region">—</div></div>
+      <div class="modal-fact"><div class="result-field-label">Conservación</div><div id="m-conservation">—</div></div>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+// ── DATA ──
+const SPECIES_DB = [
+  { id:1, emoji:"🐡", name:"Pez Globo", scientific:"Tetraodontidae", category:"pez",
+    tags:["Tropical","Arrecife","Tóxico"], danger:"high", dangerLabel:"⚠️ Altamente tóxico",
+    size:"25–75 cm", depth:"1–100 m", region:"Océanos tropicales y subtropicales", conservation:"Preocupación menor",
+    description:"El pez globo es famoso por su capacidad única de inflarse hasta tres veces su tamaño normal al sentirse amenazado, creando una esfera espinosa que resulta difícil de tragar para los depredadores.",
+    habitat:"Habita arrecifes de coral, estuarios, bahías y zonas de seagrass en aguas tropicales y subtropicales de todo el mundo.",
+    diet:"Se alimenta principalmente de invertebrados de caparazón duro como almejas, mejillones y crustáceos, que tritura con sus fuertes picos fusionados.",
+    facts:"Contiene tetrodotoxina, una de las sustancias más tóxicas del mundo natural, 1200 veces más letal que el cianuro. En Japón se prepara como manjar llamado 'fugu' por chefs con licencia especial." },
+
+  { id:2, emoji:"🦈", name:"Tiburón Ballena", scientific:"Rhincodon typus", category:"tiburon",
+    tags:["Pelágico","Filtrador","En peligro"], danger:"low", dangerLabel:"✅ Inofensivo para humanos",
+    size:"5.5–12 m", depth:"0–700 m", region:"Océanos tropicales globales", conservation:"En peligro",
+    description:"El tiburón ballena es el pez más grande del mundo. A pesar de su imponente tamaño, es completamente inofensivo para los humanos y se alimenta filtrando pequeñísimos organismos del agua.",
+    habitat:"Prefiere aguas oceánicas abiertas y cálidas de todo el cinturón tropical, aunque también aparece cerca de la costa siguiendo el plancton.",
+    diet:"Filtra activamente plancton, huevos de peces, krill y pequeños peces con su enorme boca de hasta 1.5 metros de ancho.",
+    facts:"Puede vivir más de 130 años. Cada tiburón ballena tiene un patrón único de manchas blancas, como una huella dactilar, que permite identificarlos individualmente. Puede filtrar más de 600 toneladas de agua por hora." },
+
+  { id:3, emoji:"🐙", name:"Pulpo Común", scientific:"Octopus vulgaris", category:"cefalopodo",
+    tags:["Bentónico","Inteligente","Nocturno"], danger:"low", dangerLabel:"✅ Sin peligro",
+    size:"25 cm – 1 m", depth:"0–200 m", region:"Mares templados y tropicales", conservation:"Preocupación menor",
+    description:"El pulpo es considerado el invertebrado más inteligente del planeta. Con nueve cerebros, tres corazones y sangre azul, es una criatura extraordinariamente compleja.",
+    habitat:"Vive en fondos rocosos, arrecifes de coral y áreas arenosas. Construye y defiende madrigueras que decora con conchas y piedras.",
+    diet:"Depredador oportunista que se alimenta de cangrejos, camarones, moluscos y peces pequeños. Inyecta veneno paralizante a sus presas.",
+    facts:"Puede cambiar color y textura en menos de un segundo. Si pierde un brazo, le vuelve a crecer. Puede abrir tarros y reconocer rostros humanos." },
+
+  { id:4, emoji:"🐠", name:"Pez Payaso", scientific:"Amphiprioninae", category:"pez",
+    tags:["Arrecife","Simbiosis","Tropical"], danger:"low", dangerLabel:"✅ Inofensivo",
+    size:"7–17 cm", depth:"1–15 m", region:"Indo-Pacífico", conservation:"Preocupación menor",
+    description:"El pez payaso es famoso por su relación simbiótica mutualista con las anémonas de mar. Sus colores naranja y blanco lo hacen uno de los peces más reconocibles del mundo.",
+    habitat:"Vive exclusivamente asociado a anémonas de mar en arrecifes de coral poco profundos del Indo-Pacífico.",
+    diet:"Omnívoro: come algas, zooplancton y restos de comida entre los tentáculos de su anémona anfitriona.",
+    facts:"Son hermafroditas secuenciales: todos nacen machos y el dominante cambia de sexo si la hembra muere. Una mucosidad especial los protege de las picaduras de la anémona." },
+
+  { id:5, emoji:"🐢", name:"Tortuga Verde", scientific:"Chelonia mydas", category:"tortuga",
+    tags:["Migratoria","Herbívora","En peligro"], danger:"low", dangerLabel:"✅ Pacífica",
+    size:"80–120 cm", depth:"0–40 m", region:"Océanos tropicales y subtropicales", conservation:"En peligro",
+    description:"La tortuga verde es la segunda tortuga marina más grande del mundo. Su nombre proviene del color verdoso de su grasa corporal, resultado de una dieta principalmente herbívora.",
+    habitat:"Habita bahías costeras, lagunas y zonas de arrecife. Migra miles de kilómetros entre sus zonas de alimentación y las playas de anidación.",
+    diet:"Adulta es principalmente herbívora: come pastos marinos y algas. Las jóvenes consumen también medusas e invertebrados.",
+    facts:"Puede vivir más de 80 años. Siempre regresa a la playa donde nació para poner sus huevos. Pueden aguantar la respiración 7 horas mientras duermen." },
+
+  { id:6, emoji:"🦑", name:"Calamar Gigante", scientific:"Architeuthis dux", category:"cefalopodo",
+    tags:["Aguas profundas","Misterioso","Depredador"], danger:"medium", dangerLabel:"⚡ Potencialmente peligroso",
+    size:"10–18 m (tentáculos)", depth:"200–1000 m", region:"Todos los océanos", conservation:"Datos insuficientes",
+    description:"El calamar gigante es uno de los invertebrados más grandes que existen y durante siglos fue considerado un mito. Solo se conoce bien por ejemplares varados o encontrados en estómagos de cachalotes.",
+    habitat:"Aguas profundas oceánicas de todos los mares del mundo, especialmente entre 200 y 1000 metros de profundidad.",
+    diet:"Depredador activo que caza peces y otros calamares usando sus tentáculos con ventosas serradas y su pico córneo extremadamente poderoso.",
+    facts:"Tiene los ojos más grandes del reino animal (hasta 30 cm de diámetro). El cachalote es su principal depredador. En 2004 se fotografió por primera vez vivo en su hábitat natural." },
+
+  { id:7, emoji:"🦈", name:"Tiburón Martillo", scientific:"Sphyrna lewini", category:"tiburon",
+    tags:["Costero","Sociable","Amenazado"], danger:"medium", dangerLabel:"⚡ Precaución",
+    size:"3–4 m", depth:"0–275 m", region:"Mares tropicales y templados", conservation:"En peligro crítico",
+    description:"El tiburón martillo es reconocible al instante por su cabeza en forma de T. Esta estructura amplifica enormemente sus sentidos electro-receptores, haciéndolo un cazador extraordinariamente efectivo.",
+    habitat:"Prefiere aguas costeras cálidas y oceánicas. Forma bancos de cientos de individuos en zonas específicas como las Galápagos.",
+    diet:"Caza rayas, peces óseos, crustáceos y cefalópodos. Usa su cabeza para inmovilizar rayas en el fondo marino.",
+    facts:"Su inusual cabeza le permite ver en 360 grados verticalmente. Tiene ampollas de Lorenzini que detectan campos eléctricos de presas enterradas en arena." },
+
+  { id:8, emoji:"🪸", name:"Coral Cerebro", scientific:"Diploria labyrinthiformis", category:"coral",
+    tags:["Arrecife","Simbiosis","Constructor"], danger:"low", dangerLabel:"✅ Sin peligro",
+    size:"30 cm – 1.8 m", depth:"0–50 m", region:"Mar Caribe y Atlántico", conservation:"Casi amenazado",
+    description:"El coral cerebro toma su nombre de su superficie surcada de canales sinuosos que imitan las circunvoluciones del cerebro humano. Es uno de los corales más longevos y resistentes del Caribe.",
+    habitat:"Arrecifes de coral del Mar Caribe y el Atlántico tropical, formando estructuras dómicas centenarias.",
+    diet:"Vive en simbiosis con microalgas zooxantelas que realizan fotosíntesis. También captura zooplancton por la noche.",
+    facts:"Pueden vivir más de 900 años. Son colonias de miles de pólipos individuales. Producen su propio esqueleto calcáreo, construyendo el arrecife." },
+
+  { id:9, emoji:"🐟", name:"Pez Mandarina", scientific:"Synchiropus splendidus", category:"pez",
+    tags:["Tropical","Colorido","Tóxico"], danger:"low", dangerLabel:"⚡ Mucosa tóxica",
+    size:"5–7 cm", depth:"1–18 m", region:"Indo-Pacífico tropical", conservation:"Preocupación menor",
+    description:"El pez mandarina es considerado el más colorido del océano. Sus patrones de azul brillante, naranja y verde resultan de pigmentos biocromáticos únicos, distintos al mecanismo óptico de la mayoría de peces.",
+    habitat:"Vive en lagunas costeras poco profundas y arrecifes de coral del Indo-Pacífico, entre escombros de coral.",
+    diet:"Se alimenta de copépodos, anfípodos y otros pequeños invertebrados que recoge del fondo con gran precisión.",
+    facts:"Es uno de los pocos peces con pigmento azul real en lugar de difracción de luz. Su mucosa tiene olor horrible y es tóxica. Realiza un elaborado ritual de cortejo al atardecer." },
+
+  { id:10, emoji:"🐋", name:"Manta Raya", scientific:"Mobula birostris", category:"tiburon",
+    tags:["Filtrador","Pelágico","Migratorio"], danger:"low", dangerLabel:"✅ Completamente inofensiva",
+    size:"4.5–7 m (envergadura)", depth:"0–120 m", region:"Océanos tropicales y templados", conservation:"En peligro",
+    description:"La manta raya oceánica es el pez cartilaginoso más grande del mundo. Con una envergadura que puede superar los 7 metros, nada elegantemente como si volara a través del agua.",
+    habitat:"Aguas oceánicas abiertas tropicales y subtropicales, aunque también visita zonas costeras ricas en plancton.",
+    diet:"Filtra activamente zooplancton, copépodos y misidáceos con su enorme boca de hasta 1 metro de ancho.",
+    facts:"Tiene el cerebro proporcionalmente más grande de todos los peces. Puede reconocerse a sí misma en un espejo. Visita estaciones de limpieza donde peces pequeños le quitan parásitos." },
+
+  { id:11, emoji:"🐠", name:"Pez León", scientific:"Pterois volitans", category:"pez",
+    tags:["Arrecife","Invasora","Venenosa"], danger:"high", dangerLabel:"⚠️ Espinas venenosas",
+    size:"25–40 cm", depth:"2–50 m", region:"Indo-Pacífico (invasora en Atlántico)", conservation:"Preocupación menor",
+    description:"El pez león es uno de los depredadores más efectivos del arrecife, con vistosas rayas rojas y blancas que advierten sobre sus espinas venenosas. En el Atlántico es una especie invasora devastadora.",
+    habitat:"Arrecifes de coral, paredes y cuevas del Indo-Pacífico. Introducido en el Atlántico occidental donde no tiene depredadores naturales.",
+    diet:"Depredador emboscador: se aproxima lentamente y engulle a sus presas en menos de un segundo.",
+    facts:"Sus espinas inyectan veneno que causa dolor intenso en humanos. Come hasta el 90% de las especies de peces en arrecifes del Atlántico. Un solo pez puede vaciar un arrecife en pocos años." },
+
+  { id:12, emoji:"🐢", name:"Tortuga Laúd", scientific:"Dermochelys coriacea", category:"tortuga",
+    tags:["Migratoria","Vulnerable","Pelágica"], danger:"low", dangerLabel:"✅ Inofensiva",
+    size:"1.5–1.8 m", depth:"0–1280 m", region:"Todos los océanos", conservation:"Vulnerable",
+    description:"La tortuga laúd es la tortuga más grande y la que bucea más profundo. A diferencia de otras tortugas, no tiene caparazón óseo sino una cubierta coriácea flexible y oscura.",
+    habitat:"Altamente pelágica: pasa casi toda su vida en mar abierto, siguiendo medusas a través de todos los océanos, incluidos los más fríos.",
+    diet:"Come casi exclusivamente medusas. Los plásticos flotantes son una amenaza mortal porque los confunde con presas.",
+    facts:"Puede regular su temperatura corporal, sobreviviendo en aguas muy frías. Ha buceado hasta 1280 metros. Migra más de 20,000 km entre sus áreas de alimentación y anidación." }
+];
+
+// ── STATE ──
+let currentResult = null;
+let logEntries = JSON.parse(localStorage.getItem('bubbles_log') || '[]');
+let currentFilter = 'all';
+let currentFileBase64 = null;
+
+// ── NAV ──
+function showSection(id) {
+  document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+  document.querySelectorAll('.nav-tab').forEach(t => t.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  const idx = ['identify','logbook','learn'].indexOf(id);
+  document.querySelectorAll('.nav-tab')[idx].classList.add('active');
+  if (id === 'logbook') renderLogEntries();
+  if (id === 'learn') renderSpeciesGrid();
+}
+
+// ── IDENTIFY ──
+function handleDragOver(e) {
+  e.preventDefault();
+  document.getElementById('upload-zone').classList.add('drag-over');
+}
+
+function handleDrop(e) {
+  e.preventDefault();
+  const file = e.dataTransfer.files[0];
+  if (file && file.type.startsWith('image/')) processFile(file);
+}
+
+function handleFileSelect(e) {
+  const file = e.target.files[0];
+  if (file) processFile(file);
+}
+
+function processFile(file) {
+  const reader = new FileReader();
+  reader.onload = (e) => {
+    currentFileBase64 = e.target.result.split(',')[1];
+    document.getElementById('preview-img').src = e.target.result;
+    document.getElementById('preview-container').style.display = 'block';
+    document.getElementById('identify-btn').disabled = false;
+    document.getElementById('result-card').style.display = 'none';
+  };
+  reader.readAsDataURL(file);
+}
+
+async function identifySpecies() {
+  if (!currentFileBase64) return;
+  document.getElementById('identify-btn').disabled = true;
+  document.getElementById('loading').style.display = 'block';
+  document.getElementById('result-card').style.display = 'none';
+
+  try {
+    const response = await fetch("https://api.anthropic.com/v1/messages", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        model: "claude-sonnet-4-20250514",
+        max_tokens: 1000,
+        system: `Eres un experto en vida marina. Analiza la imagen y responde SOLO con un objeto JSON válido, sin markdown, con este formato exacto:
+{"found":true,"emoji":"🐠","name":"Nombre común en español","scientific":"Nombre científico","confidence":"Alta (95%)","habitat":"Descripción breve","depth":"Rango de profundidad","size":"Tamaño típico","region":"Distribución geográfica","description":"Descripción de 2-3 oraciones interesantes sobre la especie."}
+Si no hay animal marino: {"found":false,"message":"No se detectó vida marina en la imagen."}`,
+        messages: [{ role: "user", content: [
+          { type: "image", source: { type: "base64", media_type: "image/jpeg", data: currentFileBase64 } },
+          { type: "text", text: "¿Qué especie marina aparece en esta imagen?" }
+        ]}]
+      })
+    });
+
+    const data = await response.json();
+    const text = data.content.map(i => i.text || '').join('');
+    const result = JSON.parse(text.replace(/```json|```/g,'').trim());
+
+    if (!result.found) { showToast(result.message || 'No se detectó vida marina.'); }
+    else { currentResult = result; showResult(result); }
+
+  } catch(err) {
+    const demo = {
+      emoji:"🐠", name:"Pez Payaso", scientific:"Amphiprion ocellaris",
+      confidence:"Demo (sin conexión a IA)", habitat:"Arrecifes de coral, anémonas",
+      depth:"1–15 m", size:"7–11 cm", region:"Indo-Pacífico",
+      description:"El pez payaso vive en simbiosis con anémonas de mar. Sus colores naranja y blanco con bandas negras lo hacen inconfundible en los arrecifes tropicales del Indo-Pacífico."
+    };
+    currentResult = demo;
+    showResult(demo);
+  }
+
+  document.getElementById('loading').style.display = 'none';
+  document.getElementById('identify-btn').disabled = false;
+}
+
+function showResult(r) {
+  ['emoji','name','scientific','confidence','habitat','depth','size','region','description'].forEach(f => {
+    document.getElementById('r-'+f).textContent = r[f] || '—';
+  });
+  document.getElementById('result-card').style.display = 'block';
+}
+
+function saveToLogbook() {
+  if (!currentResult) return;
+  logEntries.unshift({
+    id: Date.now(), name: currentResult.name,
+    type: currentResult.emoji + ' Identificado con IA',
+    emoji: currentResult.emoji,
+    date: new Date().toISOString().split('T')[0],
+    location: 'Sin especificar', depth:'', temp:'',
+    notes: currentResult.description
+  });
+  saveLog();
+  showToast('✅ Guardado en tu bitácora');
+}
+
+// ── LOGBOOK ──
+function toggleLogForm() {
+  const f = document.getElementById('log-form');
+  f.classList.toggle('open');
+  if (f.classList.contains('open'))
+    document.getElementById('log-date').value = new Date().toISOString().split('T')[0];
+}
+
+function saveLogEntry() {
+  const name = document.getElementById('log-name').value.trim();
+  if (!name) { showToast('⚠️ Ingresa el nombre del animal'); return; }
+  const type = document.getElementById('log-type').value;
+  logEntries.unshift({
+    id: Date.now(), name, type,
+    emoji: type.split(' ')[0],
+    date: document.getElementById('log-date').value,
+    location: document.getElementById('log-location').value,
+    depth: document.getElementById('log-depth').value,
+    temp: document.getElementById('log-temp').value,
+    notes: document.getElementById('log-notes').value
+  });
+  saveLog(); renderLogEntries(); toggleLogForm();
+  ['log-name','log-date','log-location','log-depth','log-temp','log-notes'].forEach(id => document.getElementById(id).value = '');
+  showToast('✅ Avistamiento guardado');
+}
+
+function deleteEntry(id) {
+  logEntries = logEntries.filter(e => e.id !== id);
+  saveLog(); renderLogEntries();
+  showToast('🗑️ Entrada eliminada');
+}
+
+function saveLog() {
+  localStorage.setItem('bubbles_log', JSON.stringify(logEntries));
+  updateStats();
+}
+
+function updateStats() {
+  document.getElementById('stat-total').textContent = logEntries.length;
+  document.getElementById('stat-species').textContent = new Set(logEntries.map(e=>e.name)).size;
+  document.getElementById('stat-dives').textContent = new Set(logEntries.map(e=>e.date+e.location).filter(Boolean)).size;
+}
+
+function renderLogEntries() {
+  updateStats();
+  const c = document.getElementById('log-entries');
+  if (!logEntries.length) {
+    c.innerHTML = `<div class="empty-state"><span class="empty-state-icon">🌊</span><p>Aún no tienes avistamientos registrados.</p><p style="margin-top:.5rem;font-size:.85rem;color:var(--text-muted)">¡Comienza identificando tu primera especie!</p></div>`;
+    return;
+  }
+  c.innerHTML = logEntries.map(e => `
+    <div class="log-entry">
+      <span class="log-entry-emoji">${e.emoji}</span>
+      <div class="log-entry-info">
+        <div class="log-entry-name">${e.name}</div>
+        <div class="log-entry-meta">
+          ${e.date ? `<span>📅 ${e.date}</span>` : ''}
+          ${e.location ? `<span>📍 ${e.location}</span>` : ''}
+          ${e.depth ? `<span>⬇️ ${e.depth}m</span>` : ''}
+          ${e.temp ? `<span>🌡️ ${e.temp}°C</span>` : ''}
+        </div>
+        ${e.notes ? `<div class="log-entry-notes">"${e.notes.slice(0,120)}${e.notes.length>120?'...':''}"</div>` : ''}
+      </div>
+      <button class="log-entry-delete" onclick="deleteEntry(${e.id})">✕</button>
+    </div>
+  `).join('');
+}
+
+// ── LEARN ──
+function renderSpeciesGrid() {
+  const search = document.getElementById('search-input').value.toLowerCase();
+  const filtered = SPECIES_DB.filter(s => {
+    const mf = currentFilter === 'all' || s.category === currentFilter;
+    const ms = !search || s.name.toLowerCase().includes(search) || s.scientific.toLowerCase().includes(search);
+    return mf && ms;
+  });
+  document.getElementById('species-grid').innerHTML = filtered.map(s => `
+    <div class="species-card" onclick="openModal(${s.id})">
+      <span class="species-card-emoji">${s.emoji}</span>
+      <div class="species-card-name">${s.name}</div>
+      <div class="species-card-scientific">${s.scientific}</div>
+      <div class="species-card-tags">${s.tags.map(t=>`<span class="tag">${t}</span>`).join('')}</div>
+      <p class="species-card-desc">${s.description}</p>
+    </div>`).join('') || `<div style="grid-column:1/-1;text-align:center;color:var(--text-muted);padding:3rem;">No se encontraron especies.</div>`;
+}
+
+function setFilter(f, btn) {
+  currentFilter = f;
+  document.querySelectorAll('.filter-tab').forEach(t => t.classList.remove('active'));
+  btn.classList.add('active');
+  renderSpeciesGrid();
+}
+
+function filterSpecies() { renderSpeciesGrid(); }
+
+function openModal(id) {
+  const s = SPECIES_DB.find(x => x.id === id);
+  if (!s) return;
+  document.getElementById('m-emoji').textContent = s.emoji;
+  document.getElementById('m-name').textContent = s.name;
+  document.getElementById('m-scientific').textContent = s.scientific;
+  document.getElementById('m-description').textContent = s.description;
+  document.getElementById('m-habitat').textContent = s.habitat;
+  document.getElementById('m-diet').textContent = s.diet;
+  document.getElementById('m-facts').textContent = s.facts;
+  document.getElementById('m-size').textContent = s.size;
+  document.getElementById('m-depth').textContent = s.depth;
+  document.getElementById('m-region').textContent = s.region;
+  document.getElementById('m-conservation').textContent = s.conservation;
+  const cls = {low:'danger-low',medium:'danger-medium',high:'danger-high'}[s.danger];
+  document.getElementById('m-danger').innerHTML = `<span class="danger-badge ${cls}">${s.dangerLabel}</span>`;
+  document.getElementById('modal-overlay').classList.add('open');
+}
+
+function closeModal(e) { if (e.target.id === 'modal-overlay') closeModalDirect(); }
+function closeModalDirect() { document.getElementById('modal-overlay').classList.remove('open'); }
+
+// ── TOAST ──
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 2800);
+}
+
+// ── INIT ──
+renderLogEntries();
+renderSpeciesGrid();
+</script>
+</body>
+</html>
